@@ -68,3 +68,19 @@ class SignUpForm(forms.ModelForm):
 
 class LoginForm(auth_forms.AuthenticationForm):
     username = forms.EmailField(label="University email", widget=forms.EmailInput(attrs={"autofocus": True}))
+
+
+class DeleteAccountForm(forms.Form):
+    password = forms.CharField(
+        label="Your password", widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_password(self):
+        password = self.cleaned_data["password"]
+        if not self.user.check_password(password):
+            raise forms.ValidationError("That's not your password.")
+        return password

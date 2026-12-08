@@ -212,7 +212,7 @@ class EditorEditTests(PulseTestCase):
     def save_as(self, user, **changes):
         data = {
             "type": self.post.type, "title": self.post.title, "summary": self.post.summary,
-            "body": "", "image_url": "", "language": "en", "university": self.sum.pk,
+            "body": "", "image_url": "", "language": "en", "audience": "all", "university": self.sum.pk,
             "club": "", "author": "", "source_url": "", "location": "",
             "deadline_0": "", "deadline_1": "", "event_start_0": "", "event_start_1": "",
             "event_end_0": "", "event_end_1": "",
@@ -252,3 +252,26 @@ class ClubSubmissionErrorTests(PulseTestCase):
         self.assertContains(response, "Not sent yet.")
         self.assertContains(response, "An event needs a start date and time.")
         self.assertFalse(Post.objects.filter(title="Party").exists())
+
+
+class LevelFilterTests(PulseTestCase):
+    def test_level_filter_keeps_posts_for_everyone(self):
+        self.make_post(title="For all")
+        self.make_post(title="Master scholarship", audience=Post.Audience.MASTER)
+        self.make_post(title="First-year welcome", audience=Post.Audience.BACHELOR)
+        titles = lambda **q: sorted(p.title for p in self.client.get(reverse("pulse:feed"), q).context["page"])  # noqa: E731
+        self.assertEqual(titles(level="bachelor"), ["First-year welcome", "For all"])
+        self.assertEqual(titles(level="master"), ["For all", "Master scholarship"])
+        self.assertEqual(len(titles()), 3)
+        self.assertEqual(len(titles(level="nonsense")), 3)
+
+    def test_card_shows_the_level(self):
+        self.make_post(title="Master scholarship", audience=Post.Audience.MASTER)
+        self.assertContains(self.client.get(reverse("pulse:feed")), '<span class="level">Master\'s</span>')
+
+    def test_clubs_choose_the_level(self):
+        self.client.force_login(self.club_user)
+        self.client.post(reverse("pulse:club_submissions"), {
+            "club": self.club.pk, "type": "news", "audience": "master", "title": "Club news",
+            "summary": "S", "language": "en"})
+        self.assertEqual(Post.objects.get(title="Club news").audience, "master")

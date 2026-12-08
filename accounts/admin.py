@@ -22,7 +22,9 @@ class UserAdmin(BaseUserAdmin):
             "limited rights. Student club = can submit posts for approval.",
         }),
         ("Dates", {"fields": ("last_login", "date_joined")}),
+        ("Community rules", {"fields": ("rules_accepted_version", "rules_accepted_at")}),
     )
+    readonly_fields = ("rules_accepted_version", "rules_accepted_at")
     add_fieldsets = (
         (None, {
             "classes": ("wide",),

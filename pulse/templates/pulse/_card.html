@@ -3,6 +3,7 @@
   <div class="card-meta">
     <span class="type-label"><span class="type-dot" aria-hidden="true"></span>{{ post.get_type_display }}</span>
     <span class="uni">{{ post.university.short_name }}</span>
+    {% if post.audience != "all" %}<span class="level">{% if post.audience == "bachelor" %}Bachelor's{% else %}Master's{% endif %}</span>{% endif %}
     {% if post.published_at %}<time class="card-published" datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j M Y" }}</time>{% endif %}
   </div>
 

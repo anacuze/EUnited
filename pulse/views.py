@@ -23,6 +23,7 @@ def _apply_filters(request, queryset):
         "type": request.GET.get("type", ""),
         "tag": request.GET.get("tag", ""),
         "q": request.GET.get("q", "").strip(),
+        "level": request.GET.get("level", ""),
     }
     if active["university"]:
         queryset = queryset.filter(university__short_name__iexact=active["university"])
@@ -30,6 +31,10 @@ def _apply_filters(request, queryset):
         queryset = queryset.filter(type=active["type"])
     if active["tag"]:
         queryset = queryset.filter(tags__slug=active["tag"])
+    if active["level"] in (Post.Audience.BACHELOR, Post.Audience.MASTER):
+        queryset = queryset.filter(audience__in=[active["level"], Post.Audience.ALL])
+    else:
+        active["level"] = ""
     if active["q"]:
         q = active["q"]
         queryset = queryset.filter(Q(title__icontains=q) | Q(summary__icontains=q) | Q(body__icontains=q))
@@ -84,6 +89,7 @@ def _render_list(request, base_queryset, template_title, is_archive=False):
         "active": active,
         "universities": University.objects.filter(posts__isnull=False).distinct(),
         "types": Post.Type.choices,
+        "levels": [(Post.Audience.BACHELOR, "Bachelor's"), (Post.Audience.MASTER, "Master's")],
         "tags": Tag.objects.filter(posts__status=Post.Status.PUBLISHED).distinct(),
         "is_archive": is_archive,
         "title": template_title,
@@ -105,10 +111,10 @@ def _comments_for(user, post):
     moderators every comment that waits for a decision."""
     shown = Q(status=Comment.Status.VISIBLE)
     if user.is_authenticated:
+        # Authors keep seeing their own held and hidden comments, with the reason.
+        shown |= Q(author=user)
         if user.has_perm("pulse.hide_comment"):
             shown |= Q(status=Comment.Status.HELD)
-        else:
-            shown |= Q(status=Comment.Status.HELD, author=user)
     return post.comments.filter(shown).select_related("author__university")
 
 
@@ -125,7 +131,8 @@ def _render_post(request, post, comment_form=None):
         "post": post, "liked": liked, "followed": followed,
         "comments": comments,
         "reported": reported,
-        "comment_form": comment_form or CommentForm(),
+        "comment_form": comment_form or CommentForm(user=request.user),
+        "removal_reasons": Comment.RemovalReason.choices,
         "can_moderate": request.user.has_perm("pulse.hide_comment"),
         "approvable": {
             c.pk for c in comments
@@ -223,8 +230,10 @@ def comment_add(request, pk):
     if not post.comments_open:
         messages.error(request, "Comments are closed on this post.")
         return _to_comments(post)
-    form = CommentForm(request.POST)
+    form = CommentForm(request.POST, user=request.user)
     if form.is_valid():
+        if form.cleaned_data.get("accept_rules"):
+            request.user.accept_rules()
         try:
             comment = services.add_comment(request.user, post, form.cleaned_data["body"])
         except services.CommentRefused as refused:
@@ -276,13 +285,23 @@ def comment_moderate(request, pk):
         services.set_comment_status(comment, Comment.Status.VISIBLE, request.user)
         messages.success(request, "Comment approved. Everyone can see it now.")
     else:
-        services.set_comment_status(comment, Comment.Status.HIDDEN, request.user)
-        messages.info(request, "Comment hidden. You can restore it in the admin panel (Comments).")
+        services.set_comment_status(
+            comment, Comment.Status.HIDDEN, request.user,
+            reason=request.POST.get("reason", ""), note=request.POST.get("note", ""),
+        )
+        messages.info(
+            request,
+            f"Comment hidden ({comment.get_removal_reason_display()}). The author sees the reason. "
+            "You can restore it in the admin panel (Comments).",
+        )
     return _to_comments(comment.post)
 
 
 def rules(request):
+    from datetime import date
     return render(request, "pulse/rules.html", {
+        "updated": date.fromisoformat(settings.PULSE_RULES_VERSION),
+        "reasons": Comment.RemovalReason.choices,
         "max_links": settings.PULSE_COMMENT_MAX_LINKS,
         "automatic_check": bool(settings.PULSE_COMMENT_CLASSIFIER),
     })

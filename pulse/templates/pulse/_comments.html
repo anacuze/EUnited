@@ -1,30 +1,50 @@
-{# The comments under a post. Expects: post, comments, reported, approvable, comment_form, can_moderate, user #}
+{# The comments under a post. Expects: post, comments, reported, approvable, removal_reasons, comment_form, can_moderate, user #}
 <section class="comments" id="comments" aria-labelledby="comments-title">
   <h2 class="section-title" id="comments-title">Comments{% if post.comment_count %} <span class="comments-count">{{ post.comment_count }}</span>{% endif %}</h2>
 
   {% for comment in comments %}
-    <article class="comment{% if comment.status != 'visible' %} is-held{% endif %}" id="comment-{{ comment.pk }}">
+    <article class="comment{% if comment.status == 'held' %} is-held{% elif comment.status == 'hidden' %} is-removed{% endif %}" id="comment-{{ comment.pk }}">
       <header class="comment-head">
         <strong>{{ comment.author.display_name }}</strong>
         {% if comment.author.university %}<span class="uni">{{ comment.author.university.short_name }}</span>{% endif %}
         <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"j M Y, H:i" }}</time>
       </header>
-      {% if comment.status != "visible" %}
+      {% if comment.status == "held" %}
         <p class="comment-note">
           {% if can_moderate %}Waiting for a {% if comment.pk in approvable %}moderator{% else %}superadmin{% endif %}{% if comment.moderation_note %}: {{ comment.moderation_note }}{% endif %}
             {% if comment.pk not in approvable %}<br>Written by a moderator, so only a superadmin can approve it.{% endif %}
           {% else %}Waiting for a moderator. Only you can see this comment for now.{% endif %}
         </p>
+      {% elif comment.status == "hidden" %}
+        <p class="comment-note">
+          Removed by a moderator: {{ comment.get_removal_reason_display|default:"no reason given" }}.
+          {% if comment.removal_note %}<span class="comment-note-text">“{{ comment.removal_note }}”</span>{% endif %}
+          <br><span class="comment-note-small">Only you can see this comment. <a href="{% url 'pulse:rules' %}{% if comment.rule_anchor %}#{{ comment.rule_anchor }}{% endif %}">See the rule</a>. If you think this is a mistake, write to the EUnited team.</span>
+        </p>
       {% endif %}
       <div class="comment-body">{{ comment.body|linebreaksbr }}</div>
       {% if user.is_authenticated %}
         <div class="comment-actions">
-          {% if can_moderate %}
-            <form method="post" action="{% url 'pulse:comment_moderate' comment.pk %}">
-              {% csrf_token %}
-              {% if comment.pk in approvable %}<button type="submit" name="action" value="approve" class="link-button">Approve</button>{% endif %}
-              <button type="submit" name="action" value="hide" class="link-button">Hide</button>
-            </form>
+          {% if can_moderate and comment.status != "hidden" %}
+            {% if comment.pk in approvable %}
+              <form method="post" action="{% url 'pulse:comment_moderate' comment.pk %}">
+                {% csrf_token %}<button type="submit" name="action" value="approve" class="link-button">Approve</button>
+              </form>
+            {% endif %}
+            <details class="hide-menu">
+              <summary class="link-button">Hide</summary>
+              <form method="post" action="{% url 'pulse:comment_moderate' comment.pk %}" class="hide-form">
+                {% csrf_token %}<input type="hidden" name="action" value="hide">
+                <label for="reason-{{ comment.pk }}">Reason (the author sees it)</label>
+                <select name="reason" id="reason-{{ comment.pk }}" required>
+                  <option value="">Choose a reason</option>
+                  {% for value, label in removal_reasons %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                </select>
+                <label for="note-{{ comment.pk }}">Note for the author (optional)</label>
+                <input type="text" name="note" id="note-{{ comment.pk }}" maxlength="300">
+                <button type="submit" class="btn btn-small-danger">Hide comment</button>
+              </form>
+            </details>
           {% endif %}
           {% if comment.author_id == user.pk %}
             <form method="post" action="{% url 'pulse:comment_delete' comment.pk %}">
@@ -52,6 +72,16 @@
       <label for="{{ comment_form.body.id_for_label }}">Add a comment as {{ user.display_name }}</label>
       {{ comment_form.body }}
       {% for e in comment_form.body.errors %}<small class="error" role="alert">{{ e }}</small>{% endfor %}
+      {% if comment_form.needs_rules %}
+        <div class="accept-rules">
+          {% if comment_form.rules_changed %}<p class="comment-note">The community rules changed. Please read them again before your next comment.</p>{% endif %}
+          <label>
+            <input type="checkbox" name="accept_rules" value="on" required{% if comment_form.accept_rules.value %} checked{% endif %}>
+            <span>I have read and accept the <a href="{% url 'pulse:rules' %}" target="_blank" rel="noopener">community rules</a></span>
+          </label>
+          {% for e in comment_form.accept_rules.errors %}<small class="error" role="alert">{{ e }}</small>{% endfor %}
+        </div>
+      {% endif %}
       <div class="comment-form-foot">
         <small class="muted">Be kind and stay on topic. <a href="{% url 'pulse:rules' %}">Community rules</a></small>
         <button type="submit" class="btn">Post comment</button>

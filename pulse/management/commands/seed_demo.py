@@ -14,23 +14,12 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from accounts.models import Club, University, User
+from pulse.management.commands.setup_sources import SOURCES, UNIVERSITIES, source_defaults
 from pulse.models import Post, Source, Tag
 
 PASSWORD = "eunited-dev-123"
 
-UNIVERSITIES = [
-    ("SUM", "University of Mostar", "sum.ba", "https://www.sum.ba"),
-    ("UNICAL", "University of Calabria", "unical.it", "https://www.unical.it"),
-    ("EUPeace", "EUPeace alliance", "", "https://eupeace.eu"),
-]
-
-# (name, address, kind, link pattern, language, university). These are the real pages the
-# importer reads; `python manage.py import_posts` fetches from them.
-SOURCES = [
-    ("SUM news", "https://www.sum.ba/objave/novosti", "scrape", r"/objave/novosti/[^/?#]+", "hr", "SUM"),
-    ("UNICAL news", "https://www.unical.it/contents/news/rss", "rss", "", "it", "UNICAL"),
-    ("EUPeace news", "https://www.eupeace.eu/news/", "scrape", r"eupeace\.eu/[a-z0-9]+(-[a-z0-9]+){3,}/?$", "en", "EUPeace"),
-]
+# The universities and the real news sources come from setup_sources.
 
 TAGS = ["Erasmus", "Scholarship", "IT", "Law", "Sport", "Culture", "Research", "Career", "Peace"]
 
@@ -53,12 +42,11 @@ class Command(BaseCommand):
             )
 
         sources = {}
-        for name, url, kind, pattern, language, uni in SOURCES:
-            sources[uni], _ = Source.objects.update_or_create(
-                name=name,
-                defaults={"url": url, "kind": kind, "link_pattern": pattern, "language": language,
-                          "university": unis[uni]},
+        for name, url, kind, pattern, skip, language, uni in SOURCES:
+            source, _ = Source.objects.update_or_create(
+                name=name, defaults=source_defaults(url, kind, pattern, skip, language, unis[uni]),
             )
+            sources.setdefault(uni, source)  # the first source of each university, for sample posts
 
         tags = {}
         for name in TAGS:
@@ -107,7 +95,7 @@ class Command(BaseCommand):
              "published"),
             ("mobility", "Summer school on European law (sample)",
              "Two weeks in July, fully funded for EUPeace students.",
-             "UNICAL", ["Law", "Scholarship"], {"deadline": d(21)}, "published"),
+             "UNICAL", ["Law", "Scholarship"], {"deadline": d(21), "audience": "master"}, "published"),
             ("news", "New study rooms open in the central library (sample)",
              "Three new rooms can be booked online, open until 22:00 on weekdays.",
              "SUM", [], {"source": sources["SUM"]}, "published"),
@@ -116,14 +104,15 @@ class Command(BaseCommand):
              "EUPeace", ["Peace"], {}, "published"),
             ("blog", "What I learned from my Erasmus in Calabria (sample)",
              "A SUM student on food, friends and finding your way around Rende.",
-             "SUM", ["Erasmus", "Culture"], {"body": "Sample blog text.\n\nSecond paragraph.", "author": admin},
+             "SUM", ["Erasmus", "Culture"], {"body": "Sample blog text.\n\nSecond paragraph.", "author": admin,
+                                             "audience": "bachelor"},
              "published"),
             ("event", "Campus basketball tournament (sample)",
              "Sign up your team of three. Finals on Saturday.",
              "SUM", ["Sport"], {"event_start": d(-3, 16), "location": "SUM sports hall"}, "published"),
             ("mobility", "Research internship in Mostar (sample)",
              "Paid internship at a research lab, already closed – shows in the archive.",
-             "SUM", ["Research", "Career"], {"deadline": d(-10)}, "published"),
+             "SUM", ["Research", "Career"], {"deadline": d(-10), "audience": "master"}, "published"),
             # Waiting in the review queue
             ("event", "SWITCH hackathon: apps for inclusion (sample)",
              "48-hour hackathon for students from Mostar and Calabria.",

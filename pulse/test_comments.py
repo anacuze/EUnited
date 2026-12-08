@@ -24,9 +24,12 @@ class CommentTestCase(PulseTestCase):
         self.post = self.make_post(title="Open post")
         self.url = reverse("pulse:post_detail", args=[self.post.pk])
 
-    def add(self, body, user=None, post=None):
+    def add(self, body, user=None, post=None, accept=True):
         self.client.force_login(user or self.student)
-        return self.client.post(reverse("pulse:comment_add", args=[(post or self.post).pk]), {"body": body})
+        data = {"body": body}
+        if accept:
+            data["accept_rules"] = "on"
+        return self.client.post(reverse("pulse:comment_add", args=[(post or self.post).pk]), data)
 
     def comment(self, body="Nice one", author=None, **kwargs):
         return Comment.objects.create(post=self.post, author=author or self.student, body=body, **kwargs)
@@ -259,9 +262,9 @@ class ReportAndModerationTests(CommentTestCase):
         self.assertEqual(rows, ["Waiting", "Reported one", "Quiet one"])
         response = self.client.post(url, {"action": "restore", "_selected_action": [waiting.pk]}, follow=True)
         self.assertContains(response, "1 comment(s) visible again")
-        self.client.post(url, {"action": "hide", "_selected_action": [reported.pk]})
+        self.client.post(url, {"action": "hide_spam", "_selected_action": [reported.pk]})
         reported.refresh_from_db()
-        self.assertEqual(reported.status, "hidden")
+        self.assertEqual((reported.status, reported.removal_reason), ("hidden", "spam"))
         # and the list of blocked words is theirs to keep up to date
         self.client.post(reverse("admin:pulse_blockedword_add"), {"word": "Spamword"})
         self.assertTrue(BlockedWord.objects.filter(word="spamword").exists())
@@ -272,4 +275,88 @@ class ReportAndModerationTests(CommentTestCase):
         self.assertNotContains(response, "OpenAI")
         with self.settings(PULSE_COMMENT_CLASSIFIER="pulse.moderation.openai_classifier"):
             self.assertContains(self.client.get(reverse("pulse:rules")), "OpenAI")
+
+
+@override_settings(PULSE_COMMENT_MIN_SECONDS=0)
+class RemovalReasonTests(CommentTestCase):
+    def test_author_sees_why_the_comment_was_removed(self):
+        comment = self.comment("Buy cheap essays here")
+        self.client.force_login(self.moderator)
+        self.client.post(reverse("pulse:comment_moderate", args=[comment.pk]),
+                         {"action": "hide", "reason": "spam", "note": "  Please don't advertise.  "})
+        comment.refresh_from_db()
+        self.assertEqual((comment.status, comment.removal_reason, comment.removal_note),
+                         ("hidden", "spam", "Please don't advertise."))
+        self.client.force_login(self.student)
+        page = self.client.get(self.url)
+        self.assertContains(page, "Removed by a moderator: Advertising or spam.")
+        self.assertContains(page, "Please don&#x27;t advertise.")
+        self.assertContains(page, "/rules/#rule-topic")
+        self.client.force_login(self.other)
+        self.assertNotContains(self.client.get(self.url), "Buy cheap essays")
+
+    def test_unknown_or_missing_reason_becomes_other(self):
+        comment = self.comment("Hmm")
+        self.client.force_login(self.moderator)
+        self.client.post(reverse("pulse:comment_moderate", args=[comment.pk]), {"action": "hide", "reason": "made-up"})
+        comment.refresh_from_db()
+        self.assertEqual(comment.removal_reason, "other")
+
+    def test_restoring_clears_the_reason(self):
+        comment = self.comment("Fine after all", status=Comment.Status.HIDDEN,
+                               removal_reason="off_topic", removal_note="x")
+        services.set_comment_status(comment, Comment.Status.VISIBLE, self.moderator)
+        comment.refresh_from_db()
+        self.assertEqual((comment.removal_reason, comment.removal_note), ("", ""))
+
+    def test_moderator_chooses_the_reason_on_the_page(self):
+        self.comment("Something")
+        self.client.force_login(self.moderator)
+        page = self.client.get(self.url)
+        self.assertContains(page, 'name="reason"')
+        self.assertContains(page, "Insults, harassment or threats")
+
+    def test_admin_offers_one_hide_action_per_reason(self):
+        self.comment("Something")  # the admin only shows actions when the list isn't empty
+        self.client.force_login(self.moderator)
+        page = self.client.get(reverse("admin:pulse_comment_changelist"))
+        for value in Comment.RemovalReason.values:
+            self.assertContains(page, f'value="hide_{value}"')
+
+
+@override_settings(PULSE_COMMENT_MIN_SECONDS=0, PULSE_RULES_VERSION="2026-12-08")
+class AcceptRulesTests(CommentTestCase):
+    def test_first_comment_needs_the_rules_accepted(self):
+        response = self.add("Hello", accept=False)
+        self.assertContains(response, "Please accept the community rules to comment.")
+        self.assertContains(response, "Hello")  # the text is kept
+        self.assertEqual(Comment.objects.count(), 0)
+        self.add("Hello")
+        self.student.refresh_from_db()
+        self.assertEqual(self.student.rules_accepted_version, "2026-12-08")
+        self.assertIsNotNone(self.student.rules_accepted_at)
+        self.assertEqual(Comment.objects.count(), 1)
+
+    def test_asked_only_once(self):
+        self.add("First")
+        page = self.client.get(self.url)
+        self.assertNotContains(page, 'name="accept_rules"')
+        self.add("Second", accept=False)
+        self.assertEqual(Comment.objects.count(), 2)
+
+    def test_asked_again_when_the_rules_change(self):
+        self.add("First")
+        with self.settings(PULSE_RULES_VERSION="2027-02-01"):
+            page = self.client.get(self.url)
+            self.assertContains(page, "The community rules changed")
+            self.add("Second", accept=False)
+            self.assertEqual(Comment.objects.count(), 1)
+
+    def test_rules_page_shows_the_date_and_the_reasons(self):
+        self.add("First")
+        page = self.client.get(reverse("pulse:rules"))
+        self.assertContains(page, "Last updated 8 December 2026")
+        self.assertContains(page, "You accepted these rules on")
+        self.assertContains(page, 'id="rule-privacy"')
+        self.assertContains(page, "Other people&#x27;s personal details")
 

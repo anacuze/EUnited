@@ -187,6 +187,7 @@ def read_listing(source, content):
     pattern = re.compile(source.link_pattern) if source.link_pattern else None
     prefix = listing.rstrip("/") + "/"
     links = []
+    texts = {}  # all link texts pointing to a URL (a card often has an image, a title and a URL link)
     for a in soup.find_all("a", href=True):
         href = a["href"].strip()
         if not href or href.startswith(("#", "mailto:", "tel:", "javascript:")):
@@ -202,6 +203,10 @@ def read_listing(source, content):
             continue
         if url not in links:
             links.append(url)
+        texts[url] = texts.get(url, "") + " " + a.get_text(" ", strip=True)
+    if source.skip_pattern:
+        skip = re.compile(source.skip_pattern)
+        links = [url for url in links if not skip.search(texts[url])]
     return links
 
 
