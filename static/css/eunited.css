@@ -241,13 +241,13 @@ img { max-width: 100%; height: auto; }
 .search { position: relative; display: block; }
 .search svg { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .search input { padding-left: 2.6rem; }
-.filter-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .9fr) auto; gap: .5rem; }
-.js .filter-row { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .9fr); }
+/* four filters: two by two on phones, one row under the search box on wider screens */
+.filter-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 .js .filter-submit { display: none; }
 .clear { justify-self: start; font-size: .9rem; font-weight: 550; }
 @media (min-width: 720px) {
-  .filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: center; }
-  .clear { grid-column: 1 / -1; }
+  .filter-row { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
+  .js .filter-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 input, select, textarea {
@@ -448,3 +448,41 @@ a.action { text-decoration: none; }
 .prose ul { padding-left: 1.2rem; }
 .prose li { margin-bottom: .4rem; }
 .footer p + p { margin-top: .4rem; }
+
+/* removed comments, the moderator's "Hide" menu, accepting the rules */
+.comment.is-removed { background: #f7f7f9; border-style: dashed; border-color: var(--line-strong); }
+.comment.is-removed .comment-note { color: var(--text-soft); }
+.comment.is-removed .comment-body { color: var(--muted); }
+.comment-note-text { font-weight: 500; }
+.comment-note-small { font-weight: 500; font-size: .82rem; color: var(--muted); }
+.comment-actions { align-items: flex-start; }
+.hide-menu summary { list-style: none; }
+.hide-menu summary::-webkit-details-marker { display: none; }
+.hide-menu[open] { flex-basis: 100%; order: 9; }
+.hide-menu[open] summary { color: var(--text); }
+.comment-actions .hide-form {
+  display: grid; gap: .35rem; margin-top: .4rem; padding: .75rem;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-control);
+}
+.hide-form label { font-weight: 600; }
+.hide-form select, .hide-form input { padding: .45rem .6rem; font-size: .9rem; }
+.btn-small-danger { justify-self: start; padding: .45rem .9rem; background: var(--signal); }
+.btn-small-danger:hover { background: #a3202f; }
+.accept-rules { display: grid; gap: .3rem; font-size: .93rem; }
+.accept-rules label { display: flex; align-items: center; gap: .1rem; font-weight: 500; }
+.accept-rules .comment-note { margin: 0; }
+.rules-target :target, .prose li:target { background: #fff6dc; border-radius: 6px; outline: 4px solid #fff6dc; }
+
+/* deleting an account */
+.btn-danger { background: var(--signal); }
+.btn-danger:hover { background: #a3202f; }
+.delete-summary { margin-bottom: 1rem; }
+.delete-summary p { margin: 0; }
+.delete-summary ul { margin: .35rem 0 .75rem; padding-left: 1.2rem; }
+.delete-summary ul:last-child { margin-bottom: 0; }
+
+/* who a post is for: bachelor's or master's students */
+.card-meta .level {
+  padding: .05rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 650;
+  background: var(--bg-deep); color: var(--text-soft);
+}

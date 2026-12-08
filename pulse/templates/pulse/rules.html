@@ -3,15 +3,16 @@
 {% block content %}
 <div class="prose">
   <h1>Community rules</h1>
+  <p class="muted">Last updated {{ updated|date:"j F Y" }}.{% if user.is_authenticated and user.has_accepted_rules %} You accepted these rules on {{ user.rules_accepted_at|date:"j F Y" }}.{% endif %} You accept them before your first comment, and again whenever they change.</p>
   <p>EUnited is a place for students of the EUPeace universities. Everyone who comments has signed up with a university email address, and comments appear under your name.</p>
 
   <h2>What we ask</h2>
   <ul>
-    <li><strong>Be respectful.</strong> Disagree with ideas, not with people. No insults, harassment or threats.</li>
-    <li><strong>No hate.</strong> Nothing that attacks people for their nationality, ethnicity, religion, gender, sexual orientation or disability.</li>
-    <li><strong>Stay on topic.</strong> Comment on the post. No advertising and no spam.</li>
-    <li><strong>Respect privacy.</strong> Don't share other people's personal details, photos or private messages.</li>
-    <li><strong>Nothing illegal.</strong></li>
+    <li id="rule-respect"><strong>Be respectful.</strong> Disagree with ideas, not with people. No insults, harassment or threats.</li>
+    <li id="rule-hate"><strong>No hate.</strong> Nothing that attacks people for their nationality, ethnicity, religion, gender, sexual orientation or disability.</li>
+    <li id="rule-topic"><strong>Stay on topic.</strong> Comment on the post. No advertising and no spam.</li>
+    <li id="rule-privacy"><strong>Respect privacy.</strong> Don't share other people's personal details, photos or private messages.</li>
+    <li id="rule-illegal"><strong>Nothing illegal.</strong></li>
   </ul>
 
   <h2>How comments are checked</h2>
@@ -21,6 +22,12 @@
     {% if automatic_check %}<li>The automatic check is done by an outside service (OpenAI's Moderation API), which receives the text of the comment but not your name or email address.</li>{% endif %}
     <li>Anyone logged in can <strong>report</strong> a comment. Moderators read every report, and a comment reported by several students is taken down until a moderator has decided.</li>
     <li>Moderators can hide a comment that breaks these rules. A person, not a program, makes that decision.</li>
+  </ul>
+
+  <h2>Why a comment can be removed</h2>
+  <p>When a moderator removes a comment, they choose one of these reasons. The author keeps seeing the comment, marked as removed, with the reason and sometimes a short note.</p>
+  <ul>
+    {% for value, label in reasons %}<li>{{ label }}</li>{% endfor %}
   </ul>
 
   <h2>If you disagree</h2>

@@ -31,6 +31,7 @@
               <a href="{% url 'pulse:notifications' %}">My bells &amp; reminders</a>
               {% if user.can_submit_posts %}<a href="{% url 'pulse:club_submissions' %}">Submit a post</a>{% endif %}
               {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin panel</a>{% endif %}
+              <a href="{% url 'accounts:delete_account' %}">Delete my account</a>
               <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
             </div>
           </details>

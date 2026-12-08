@@ -118,6 +118,9 @@ PULSE_PAGE_SIZE = 12
 PULSE_IMPORT_LIMIT = 20
 
 # --- Comments -------------------------------------------------------------------
+# Date of the current community rules (pulse/templates/pulse/rules.html). Change it whenever
+# the rules change: every student then has to accept them again before their next comment.
+PULSE_RULES_VERSION = "2026-12-08"
 # A student has to wait this many seconds between two comments.
 PULSE_COMMENT_MIN_SECONDS = 30
 # A comment with more links than this is refused.

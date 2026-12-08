@@ -29,6 +29,11 @@ class Source(models.Model):
         help_text="Scraping only. A regular expression that the address of a single news page "
         "matches, e.g. /objave/novosti/. Leave empty to take every link below the listing page.",
     )
+    skip_pattern = models.CharField(
+        max_length=300, blank=True,
+        help_text="Scraping only. A regular expression: links whose text matches it are not imported, "
+        "e.g. CLOSED\\* to skip closed calls. Leave empty to import every link.",
+    )
     language = models.CharField(
         max_length=10, default="en",
         help_text="Language code of this website's posts (en, hr, it). Used when the page doesn't say.",
@@ -44,11 +49,14 @@ class Source(models.Model):
         return self.name
 
     def clean(self):
-        if self.link_pattern:
+        errors = {}
+        for name in ("link_pattern", "skip_pattern"):
             try:
-                re.compile(self.link_pattern)
+                re.compile(getattr(self, name))
             except re.error as exc:
-                raise ValidationError({"link_pattern": f"Not a valid regular expression: {exc}"})
+                errors[name] = f"Not a valid regular expression: {exc}"
+        if errors:
+            raise ValidationError(errors)
 
 
 class Tag(models.Model):
@@ -111,6 +119,11 @@ class Post(models.Model):
         NEWS = "news", "News"
         BLOG = "blog", "Blog post"
 
+    class Audience(models.TextChoices):
+        ALL = "all", "Everyone"
+        BACHELOR = "bachelor", "Bachelor's students"
+        MASTER = "master", "Master's students"
+
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft"
         PENDING = "pending", "Waiting for approval"
@@ -132,6 +145,10 @@ class Post(models.Model):
     )
     language = models.CharField(
         max_length=10, default="en", help_text="Language code of the post, e.g. en, hr, it."
+    )
+    audience = models.CharField(
+        "for", max_length=10, choices=Audience.choices, default=Audience.ALL, blank=True,
+        help_text="Who the post is meant for. Students filtering by level also see posts for everyone.",
     )
 
     university = models.ForeignKey(University, on_delete=models.PROTECT, related_name="posts")
@@ -208,6 +225,10 @@ class Post(models.Model):
 
     def get_absolute_url(self):
         return reverse("pulse:post_detail", args=[self.pk])
+
+    def save(self, *args, **kwargs):
+        self.audience = self.audience or self.Audience.ALL  # left empty in a form = everyone
+        super().save(*args, **kwargs)
 
     def clean(self):
         errors = {}
@@ -351,6 +372,21 @@ class Comment(models.Model):
         HELD = "held", "Waiting for a moderator"
         HIDDEN = "hidden", "Hidden by a moderator"
 
+    class RemovalReason(models.TextChoices):
+        # Each reason matches a rule on the community rules page (anchor in RULE_ANCHORS).
+        DISRESPECT = "disrespect", "Insults, harassment or threats"
+        HATE = "hate", "Hate against a group of people"
+        OFF_TOPIC = "off_topic", "Off-topic"
+        SPAM = "spam", "Advertising or spam"
+        PRIVACY = "privacy", "Other people's personal details"
+        ILLEGAL = "illegal", "Illegal content"
+        OTHER = "other", "Other (see the moderator's note)"
+
+    RULE_ANCHORS = {
+        "disrespect": "rule-respect", "hate": "rule-hate", "off_topic": "rule-topic",
+        "spam": "rule-topic", "privacy": "rule-privacy", "illegal": "rule-illegal",
+    }
+
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="comments")
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="comments"
@@ -365,6 +401,13 @@ class Comment(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
         related_name="moderated_comments",
     )
+    removal_reason = models.CharField(
+        max_length=20, choices=RemovalReason.choices, blank=True,
+        help_text="Why a moderator hid the comment. The author sees it.",
+    )
+    removal_note = models.CharField(
+        max_length=300, blank=True, help_text="Optional. The author sees this note too.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -378,6 +421,10 @@ class Comment(models.Model):
 
     def get_absolute_url(self):
         return f"{self.post.get_absolute_url()}#comment-{self.pk}"
+
+    @property
+    def rule_anchor(self):
+        return self.RULE_ANCHORS.get(self.removal_reason, "")
 
 
 class CommentReport(models.Model):

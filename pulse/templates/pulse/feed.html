@@ -49,6 +49,10 @@
         <option value="">Type</option>
         {% for value, label in types %}<option value="{{ value }}" {% if active.type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
       </select>
+      <select name="level" aria-label="Level of study">
+        <option value="">Level</option>
+        {% for value, label in levels %}<option value="{{ value }}" {% if active.level == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
       <select name="tag" aria-label="Tag">
         <option value="">Tag</option>
         {% for tag in tags %}<option value="{{ tag.slug }}" {% if active.tag == tag.slug %}selected{% endif %}>#{{ tag.name }}</option>{% endfor %}

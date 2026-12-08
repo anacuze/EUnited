@@ -48,14 +48,14 @@ class PublishPermissionMixin:
 @admin.register(Post)
 class PostAdmin(PublishPermissionMixin, admin.ModelAdmin):
     list_display = ("title", "type", "university", "status_badge", "submitted_by", "key_date_col", "published_at")
-    list_filter = ("status", "type", "university", "tags")
+    list_filter = ("status", "type", "audience", "university", "tags")
     search_fields = ("title", "summary", "body")
     autocomplete_fields = ("tags",)
     readonly_fields = ("approved_by", "published_at", "created_at", "updated_at", "source")
     actions = ["approve", "reject", "hide"]
     date_hierarchy = "created_at"
     fieldsets = (
-        (None, {"fields": ("type", "title", "summary", "body", "image_url", "language", "tags")}),
+        (None, {"fields": ("type", "audience", "title", "summary", "body", "image_url", "language", "tags")}),
         ("Where it comes from", {"fields": ("university", "club", "author", "source", "source_url")}),
         ("Dates", {
             "fields": ("deadline", "event_start", "event_end", "location"),
@@ -148,6 +148,10 @@ class ReviewQueueAdmin(PostAdmin):
 @admin.register(Source)
 class SourceAdmin(admin.ModelAdmin):
     list_display = ("name", "url", "kind", "university", "language", "active", "last_checked_at")
+    fields = (
+        "name", "url", "kind", "university", "language", "link_pattern", "skip_pattern",
+        "active", "last_checked_at",
+    )
     list_filter = ("kind", "active", "university")
     readonly_fields = ("last_checked_at",)
     actions = ["import_now"]
@@ -193,8 +197,11 @@ class CommentAdmin(admin.ModelAdmin):
     search_fields = ("body", "author__email")
     raw_id_fields = ("post", "author")
     readonly_fields = ("post", "author", "body", "moderation_note", "moderated_by", "created_at")
-    fields = ("post", "author", "body", "status", "moderation_note", "moderated_by", "created_at")
-    actions = ["hide", "restore"]
+    fields = (
+        "post", "author", "body", "status", "removal_reason", "removal_note",
+        "moderation_note", "moderated_by", "created_at",
+    )
+    actions = ["restore"]
 
     def get_queryset(self, request):
         # Built by hand instead of super(): the ordering below uses report_total, which
@@ -224,12 +231,6 @@ class CommentAdmin(admin.ModelAdmin):
     def report_count(self, obj):
         return obj.report_total
 
-    @admin.action(description="Hide selected comments", permissions=["hide"])
-    def hide(self, request, queryset):
-        for comment in queryset:
-            set_comment_status(comment, Comment.Status.HIDDEN, request.user)
-        self.message_user(request, f"{len(queryset)} comment(s) hidden.", messages.SUCCESS)
-
     @admin.action(description="Approve / restore selected comments (make visible)", permissions=["hide"])
     def restore(self, request, queryset):
         done = refused = 0
@@ -248,7 +249,23 @@ class CommentAdmin(admin.ModelAdmin):
                 messages.WARNING,
             )
 
+    def get_actions(self, request):
+        """One "Hide" action per removal reason, so the author always learns why."""
+        actions = super().get_actions(request)
+        if self.has_hide_permission(request):
+            for value, label in Comment.RemovalReason.choices:
+                def hide(modeladmin, request, queryset, reason=value):
+                    for comment in queryset:
+                        set_comment_status(comment, Comment.Status.HIDDEN, request.user, reason=reason)
+                    modeladmin.message_user(request, f"{len(queryset)} comment(s) hidden.", messages.SUCCESS)
+                actions[f"hide_{value}"] = (hide, f"hide_{value}", f"Hide selected comments: {label}")
+        return actions
+
     def save_model(self, request, obj, form, change):
+        if obj.status == Comment.Status.HIDDEN and not obj.removal_reason:
+            obj.removal_reason = Comment.RemovalReason.OTHER
+        elif obj.status != Comment.Status.HIDDEN:
+            obj.removal_reason, obj.removal_note = "", ""
         if "status" in form.changed_data:
             if obj.status == Comment.Status.VISIBLE and not can_approve_comment(request.user, obj):
                 self.message_user(

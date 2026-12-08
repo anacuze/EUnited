@@ -166,8 +166,16 @@ def can_approve_comment(user, comment):
     return comment.author_id != user.pk and not comment.author.has_perm("pulse.hide_comment")
 
 
-def set_comment_status(comment, status, by_user):
-    """A moderator hides a comment or makes it visible again."""
+def set_comment_status(comment, status, by_user, reason="", note=""):
+    """A moderator hides a comment (with a reason the author sees) or makes it visible again."""
+    if status == Comment.Status.HIDDEN:
+        if reason not in Comment.RemovalReason.values:
+            reason = Comment.RemovalReason.OTHER
+        comment.removal_reason = reason
+        comment.removal_note = " ".join((note or "").split())[:300]
+    else:
+        comment.removal_reason = ""
+        comment.removal_note = ""
     comment.status = status
     comment.moderated_by = by_user
-    comment.save(update_fields=["status", "moderated_by"])
+    comment.save(update_fields=["status", "moderated_by", "removal_reason", "removal_note"])

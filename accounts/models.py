@@ -66,6 +66,10 @@ class User(AbstractUser):
         University, null=True, blank=True, on_delete=models.SET_NULL, related_name="users"
     )
 
+    # Community rules (see PULSE_RULES_VERSION in settings)
+    rules_accepted_version = models.CharField(max_length=20, blank=True)
+    rules_accepted_at = models.DateTimeField(null=True, blank=True)
+
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
 
@@ -84,6 +88,19 @@ class User(AbstractUser):
     @property
     def is_club_account(self):
         return self.role == self.Role.CLUB
+
+    @property
+    def has_accepted_rules(self):
+        """True when the user accepted the current version of the community rules."""
+        from django.conf import settings
+        return self.rules_accepted_version == settings.PULSE_RULES_VERSION
+
+    def accept_rules(self):
+        from django.conf import settings
+        from django.utils import timezone
+        self.rules_accepted_version = settings.PULSE_RULES_VERSION
+        self.rules_accepted_at = timezone.now()
+        self.save(update_fields=["rules_accepted_version", "rules_accepted_at"])
 
     @property
     def can_submit_posts(self):

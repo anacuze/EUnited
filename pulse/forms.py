@@ -21,7 +21,7 @@ class ClubPostForm(forms.ModelForm):
     class Meta:
         model = Post
         fields = (
-            "club", "type", "title", "summary", "body", "image_url", "source_url", "language",
+            "club", "type", "audience", "title", "summary", "body", "image_url", "source_url", "language",
             "tags", "deadline", "event_start", "event_end", "location",
         )
         widgets = {
@@ -66,3 +66,15 @@ class CommentForm(forms.Form):
         max_length=Comment._meta.get_field("body").max_length,
         widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Write a comment"}),
     )
+    accept_rules = forms.BooleanField(
+        required=True,
+        error_messages={"required": "Please accept the community rules to comment."},
+    )
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Only asked once per version of the rules.
+        self.needs_rules = not (user and user.is_authenticated and user.has_accepted_rules)
+        self.rules_changed = self.needs_rules and bool(user and getattr(user, "rules_accepted_version", ""))
+        if not self.needs_rules:
+            del self.fields["accept_rules"]

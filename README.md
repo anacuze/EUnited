@@ -6,15 +6,16 @@ Euro-Chat and the Campus Mixer will be added as new Django apps next to `pulse/`
 
 ## What works now
 
-- **Feed** (`/`): newest posts first, mobile-first. You can filter by university, type and tag, and search posts.
+- **Feed** (`/`): newest posts first, mobile-first. You can filter by university, type, level (bachelor's or master's) and tag, and search posts.
 - **Closing soon**: a strip at the top of the feed showing deadlines and events in the next 7 days.
 - **Archive** (`/archive/`): posts whose deadline or event date has passed move here automatically.
 - **Likes**: one per student per post.
 - **Comments**: logged-in students comment under a post. Comments appear at once; a few automatic rules, a *Report* button and the moderators keep them in order. See [Comments](#comments) below.
 - **Bell ("Remind me")**: follow a post to get an email and an in-app reminder 3 days and 1 day before the deadline. The bell icon in the header shows unread reminders.
 - **Accounts**: sign up with a university email only (`@sum.ba`, `@unical.it`, including sub-domains). The account is confirmed with an email link. Log in with your email.
+- **Deleting an account** (`/accounts/delete/`, in the menu): students delete their own account with their password. See [Deleting an account](#deleting-an-account) below.
 - **Student clubs** (`/submit/`): members of a verified club (for example SWITCH) submit posts. Every submission waits for approval.
-- **Importer**: `python manage.py import_posts` reads the news of sum.ba, unical.it and eupeace.eu and adds every new item to the Review queue as a draft. See [The importer](#the-importer) below.
+- **Importer**: `python manage.py import_posts` reads the news of sum.ba, unical.it and eupeace.eu, and the open calls of eupeace.eu, and adds every new item to the Review queue as a draft. See [The importer](#the-importer) below.
 - **Admin panel** (`/admin/`):
   - The **Review queue** shows drafts and posts waiting for approval.
   - Actions: *Approve and publish*, *Reject* (the club sees the reason), *Hide*.
@@ -89,6 +90,7 @@ python manage.py send_reminders        # send due reminders (run every ~10 min o
 python manage.py import_posts          # import new posts from the sources (run every hour on the server)
 python manage.py import_posts --dry-run   # only show what would be imported
 python manage.py createsuperuser       # create a real superadmin
+python manage.py setup_sources         # add the universities and news sources that are missing
 ```
 
 ## The importer
@@ -100,22 +102,29 @@ The importer reads the websites listed in *Sources* in the admin panel. A source
 | RSS feed | The feed | Takes the title, summary, text and image of each item in the feed. |
 | Scraping | The page that lists the news | Opens every news link on that page and reads its title, description and image (the Open Graph tags that sites add for social networks). The *link pattern* says which links are news. |
 
-`seed_demo` adds these three sources:
+`python manage.py setup_sources` adds these sources, and `seed_demo` runs it too. It only adds what is missing and never changes a source an admin has edited, so it is safe on the live site. **After pulling these changes, run it once** (`docker compose exec web python manage.py setup_sources`) to get the new EUPeace calls source.
 
 | Source | Kind | Address |
 |---|---|---|
 | UNICAL news | RSS feed | `https://www.unical.it/contents/news/rss` |
 | SUM news | Scraping | `https://www.sum.ba/objave/novosti` |
 | EUPeace news | Scraping | `https://www.eupeace.eu/news/` |
+| EUPeace calls | Scraping | `https://www.eupeace.eu/get-involved/calls/` (open calls only: the *skip pattern* `CLOSED\*` leaves out closed ones) |
+
+The EUPeace events page is not a source: it lists years of past events and many staff meetings, so it would fill the Review queue. Events for students reach the Pulse through the news and the calls.
 
 What to know:
 
-- Every imported post is a **draft of type News**, in the language of its source. Nothing reaches the Pulse until a superadmin publishes it. If it is really a mobility opportunity or an event, change the type and add the dates in the Review queue.
+- Every imported post is a **draft of type News**, for everyone (all levels), in the language of its source. Nothing reaches the Pulse until a superadmin publishes it. If it is really a mobility opportunity or an event, change the type and add the dates in the Review queue.
 - A post is recognised by the address of its original page, so the same news is never imported twice. **Reject or hide** an imported post you don't want. If you delete it, the next run imports it again.
 - One run takes at most 20 new posts from each source (`PULSE_IMPORT_LIMIT` in the settings).
 - If a source can't be read, the command says why and goes on with the other sources.
 - In the admin panel, select sources in *Sources* and choose *Import new posts from selected sources now* to run it by hand.
 - On the server, run it every hour with cron: `0 * * * *  cd /path/to/EUnited && .venv/bin/python manage.py import_posts`
+
+## Level: bachelor's and master's
+
+Every post has a *For* field: everyone (the default), bachelor's students or master's students. Students filter the feed by level, and each level also shows the posts meant for everyone. Clubs choose the level when they submit a post, and admins in the admin panel. The level is a level of study, not a year, because the number of years differs between countries (a bachelor's takes four years in Spain and Türkiye, and some programmes are single five- or six-year cycles).
 
 ## Comments
 
@@ -135,7 +144,11 @@ The numbers are settings (`PULSE_COMMENT_...` in `eunited/settings.py`). The lis
 
 A moderator approves students' comments, never their own: a comment written by a moderator that the checks held back can only be approved by a superadmin. So a stolen moderator password is not enough to publish it.
 
-Moderators hide and approve comments on the post page itself, or in *Comments* in the admin panel, where comments that wait for a decision come first, then the most reported. The rules students see are at `/rules/` (`pulse/templates/pulse/rules.html`): change the text to fit your universities.
+Moderators hide and approve comments on the post page itself, or in *Comments* in the admin panel, where comments that wait for a decision come first, then the most reported.
+
+**Why a comment was removed.** Hiding a comment always takes a reason from a short list that matches the community rules (insults or threats, hate, off-topic, spam, other people's personal details, illegal content, other), plus an optional note. The author keeps seeing the comment, marked as removed, with the reason, the note and a link to the rule; nobody else sees it. In the admin panel there is one *Hide* action per reason.
+
+**Community rules.** The rules are at `/rules/` (`pulse/templates/pulse/rules.html`); the text is a draft for the team to approve. Before their first comment, students tick "I have read and accept the community rules", and the date and version they accepted are stored on their account (visible in *Users*). When you change the rules, change `PULSE_RULES_VERSION` in `eunited/settings.py` to the new date: everyone is then asked to accept them again before their next comment.
 
 ### Optional: automatic check by OpenAI
 
@@ -156,11 +169,19 @@ Before you do:
 
 Another service can be plugged in the same way: `PULSE_COMMENT_CLASSIFIER` is the path of a function that takes the text and returns why the comment should be held, or an empty string.
 
+## Deleting an account
+
+Students and club accounts delete their own account from the menu (*Delete my account*), confirming with their password. This deletes the account and everything that belongs to it: name, email address, password, comments, reports, likes, reminders and notifications. Posts sent for a student club stay on the Pulse without the author's name, because they belong to the club. The person gets a confirmation email.
+
+Editors, moderators and superadmins can't delete their own account: a superadmin deletes it in *Users*. Deleting a staff account also deletes the admin panel's history of what that person did, so a stolen staff password must not be enough to wipe it.
+
+Still to check with the team responsible for GDPR (Calabria): whether students also need to download a copy of their data, and how long database backups are kept, since a deleted account stays in older backups until they expire.
+
 ## Project structure
 
 ```
 eunited/      settings and main URLs
-accounts/     users (log in with email), roles, universities, student clubs, sign-up
+accounts/     users (log in with email), roles, universities, student clubs, sign-up, deleting an account
 pulse/        the Pulse: posts, tags, sources, likes, bell/follows, notifications
   models.py      data model (see the spec)
   services.py    likes, bell, reminder scheduling and sending, comments
@@ -168,7 +189,7 @@ pulse/        the Pulse: posts, tags, sources, likes, bell/follows, notification
   importer.py    reads RSS feeds and news pages, creates drafts
   admin.py       admin panel + review queue
   views.py       feed, archive, post page, likes, bell, comments, club submissions
-  management/commands/   seed_demo, send_reminders, import_posts
+  management/commands/   seed_demo, setup_sources, send_reminders, import_posts
 templates/    base layout
 static/css/   eunited.css (mobile-first styles, no framework)
 static/fonts/ Archivo font files, self-hosted (OFL licence)

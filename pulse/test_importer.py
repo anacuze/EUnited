@@ -161,6 +161,30 @@ class ScrapeImportTests(ImporterTestCase):
         item = importer.read_article(self.listing, "https://www.sum.ba/x", page)
         self.assertEqual(item.title, "Big news")
 
+    def test_skip_pattern(self):
+        page = b"""<html><body>
+            <a href="/objave/novosti/a/"><img src="x.jpg"></a><a href="/objave/novosti/a/">Open call</a>
+            <a href="/objave/novosti/b/"><img src="y.jpg"></a><a href="/objave/novosti/b/">CLOSED* Old call</a>
+            <a href="/objave/novosti/c/">Another</a></body></html>"""
+        self.listing.skip_pattern = r"CLOSED\*"
+        self.assertEqual(importer.read_listing(self.listing, page),
+                         ["https://www.sum.ba/objave/novosti/a/", "https://www.sum.ba/objave/novosti/c/"])
+
+    def test_setup_sources_adds_missing_sources_only(self):
+        from io import StringIO
+        from django.core.management import call_command
+        self.listing.link_pattern = "edited by an admin"
+        self.listing.save()
+        call_command("setup_sources", stdout=StringIO())
+        call_command("setup_sources", stdout=StringIO())  # twice: nothing is duplicated
+        names = set(Source.objects.values_list("name", flat=True))
+        self.assertTrue({"EUPeace calls", "EUPeace news", "SUM news", "UNICAL news"} <= names)
+        self.assertEqual(Source.objects.filter(name="SUM news").count(), 1)
+        self.listing.refresh_from_db()
+        self.assertEqual(self.listing.link_pattern, "edited by an admin")
+        calls = Source.objects.get(name="EUPeace calls")
+        self.assertEqual((calls.skip_pattern, calls.university.short_name), (r"CLOSED\*", "EUPeace"))
+
     def test_link_pattern_chooses_the_links(self):
         self.listing.link_pattern = r"/novosti/druga-"
         self.listing.save()
