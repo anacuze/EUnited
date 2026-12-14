@@ -99,6 +99,112 @@ FACULTIES = {
 }
 
 
+# Fields of study: what students pick in the feed's Faculty filter. They are shared by all
+# universities, so "IT & computer science" shows posts from FPMOZ, FSRE, DeMaCS and DIMES.
+# Each entry: (slug, name, match pattern). The pattern (case ignored) finds the field in a
+# post's text, in Croatian, Italian or English.
+STUDY_FIELDS = [
+    ("agriculture-food", "Agriculture & food technology",
+     r"agronom\w*|poljoprivred\w*|prehramben\w*|agricolt\w*|agricultur\w*|food\s+(science|technology)|alimentar\w*"),
+    ("arts-design", "Arts & design",
+     r"likovn\w*|umjetnost\w*|glazb\w*|dizajn\w*|\barts?\b|\bdesign\b|\bmusica\b|\bmusic\b|teatr\w*|theatre|\bcinema\b"),
+    ("biology-biotechnology", "Biology & biotechnology",
+     r"biolog\w*|biotehnolog\w*|biotecnolog\w*|biotechnolog\w*|bioengineering|bioinženjer\w*|biomedic\w*|genetik\w*|genetic\w*"),
+    ("chemistry", "Chemistry",
+     r"kemij\w*|kemičar\w*|chimic\w*|chemistry|chemical"),
+    ("civil-engineering-architecture", "Civil engineering & architecture",
+     r"građevin\w*|arhitekt\w*|geodez\w*|ingegneria\s+civile|civil\s+engineering|architett\w*|architecture"),
+    ("computer-electrical-engineering", "Computer & electrical engineering",
+     r"računarstv\w*|elektrotehn\w*|elettronic\w*|electronic\w*|electrical\s+engineering|computer\s+engineering|ingegneria\s+informatica|telekomunikac\w*|telecomunicazion\w*"),
+    ("economics-business", "Economics & business",
+     r"ekonom\w*|econom\w*|\bbusiness\b|aziendal\w*|\bmanagement\b|menadžment\w*|\bfinanc\w*|finanz\w*|statistic\w*|statistik\w*|marketing"),
+    ("education", "Education & teaching",
+     r"odgoj\w*|pedagog\w*|učiteljsk\w*|nastavničk\w*|scienze\s+dell['’]educazione|formazione\s+primaria|teacher\s+(training|education)|educational\s+sciences?"),
+    ("environmental-science", "Environmental science",
+     r"okoliš\w*|ambiental\w*|\bambiente\b|environmental|ekolog\w*|ecolog\w*|klimat\w*|\bclimate\b"),
+    ("health-sciences", "Health sciences",
+     r"zdravstven\w*|sestrinstv\w*|fizioterap\w*|primaljstv\w*|\bnursing\b|physiotherap\w*|health\s+sciences?|infermier\w*|nutrizion\w*|nutrition"),
+    ("humanities-languages", "Humanities & languages",
+     r"filozof\w*|filolog\w*|književn\w*|lingvist\w*|kroatist\w*|anglist\w*|germanist\w*|talijanist\w*|umanistic\w*|humanities|linguistic\w*|literature|letteratur\w*|philosoph\w*"),
+    ("it-computer-science", "IT & computer science",
+     r"informati\w*|računalstv\w*|computer\s+science|programir\w*|programming|\bsoftware\b|data\s+science|umjetn\w*\s+inteligencij\w*|artificial\s+intelligence|intelligenza\s+artificiale|hackathon|\bcyber"),
+    ("law", "Law",
+     r"pravn\w*\s+(fakultet|znanost|studij)\w*|pravnik\w*|\blaw\b|\blegal\b|giurisprud\w*|giuridic\w*|\bdiritto\b"),
+    ("mathematics-physics", "Mathematics & physics",
+     r"matemati\w*|mathemat\w*|fizik\w*|\bfisica\b|physics"),
+    ("mechanical-industrial-engineering", "Mechanical & industrial engineering",
+     r"strojarstv\w*|meccanic\w*|mechanical|ingegneria\s+gestionale|management\s+engineering|industrial\s+engineering|energy\s+engineering|mehatronik\w*|mechatronic\w*"),
+    ("medicine", "Medicine",
+     r"\bmedicin\w*|\bmedical\b|\bmedico\b|liječni\w*"),
+    ("pharmacy", "Pharmacy",
+     r"farmac\w*|pharma\w*"),
+    ("social-political-sciences", "Social & political sciences",
+     r"politi\w*\s+znanost\w*|sociolog\w*|psiholog\w*|novinarstv\w*|komunikolog\w*|psycholog\w*|political\s+science|scienze\s+politiche|social\s+work|servizio\s+sociale|journalism|media\s+studies"),
+    ("theology", "Theology",
+     r"teolog\w*|katehet\w*|theolog\w*"),
+    ("traffic-logistics", "Traffic & logistics",
+     r"\bpromet\w*|logistik\w*|logistics|logistica|\btransport\w*|trasport\w*"),
+]
+
+# Which fields each faculty teaches, by (university short name, faculty name).
+# A post with a faculty but no field named in its text gets these fields.
+FACULTY_FIELDS = {
+    ("SUM", "Agronomski i prehrambeno-tehnološki fakultet"): ["agriculture-food"],
+    ("SUM", "Ekonomski fakultet"): ["economics-business"],
+    ("SUM", "Fakultet građevinarstva, arhitekture i geodezije"): ["civil-engineering-architecture"],
+    ("SUM", "Fakultet prirodoslovno-matematičkih i odgojnih znanosti"): [
+        "it-computer-science", "mathematics-physics", "biology-biotechnology", "chemistry", "education"],
+    ("SUM", "Fakultet strojarstva, računarstva i elektrotehnike"): [
+        "mechanical-industrial-engineering", "computer-electrical-engineering", "it-computer-science"],
+    ("SUM", "Fakultet zdravstvenih studija"): ["health-sciences"],
+    ("SUM", "Farmaceutski fakultet"): ["pharmacy"],
+    ("SUM", "Filozofski fakultet"): ["humanities-languages", "social-political-sciences", "education"],
+    ("SUM", "Medicinski fakultet"): ["medicine"],
+    ("SUM", "Pravni fakultet"): ["law"],
+    ("SUM", "Akademija likovnih umjetnosti"): ["arts-design"],
+    ("SUM", "Sveučilišni odjel: Promet i logistika"): ["traffic-logistics"],
+    ("SUM", "Teološko-katehetski institut"): ["theology"],
+    ("UNICAL", "Dipartimento di Chimica e Tecnologie Chimiche"): ["chemistry"],
+    ("UNICAL", "Dipartimento di Matematica e Informatica"): ["mathematics-physics", "it-computer-science"],
+    ("UNICAL", "Dipartimento di Economia, Statistica e Finanza"): ["economics-business"],
+    ("UNICAL", "Dipartimento di Farmacia e Scienze della Salute e della Nutrizione"): [
+        "pharmacy", "health-sciences"],
+    ("UNICAL", "Dipartimento di Ingegneria dell'Ambiente"): ["environmental-science"],
+    ("UNICAL", "Dipartimento di Biologia, Ecologia e Scienze della Terra"): [
+        "biology-biotechnology", "environmental-science"],
+    ("UNICAL", "Dipartimento di Culture, Educazione e Società"): ["education", "humanities-languages"],
+    ("UNICAL", "Dipartimento di Ingegneria Meccanica, Energetica e Gestionale"): [
+        "mechanical-industrial-engineering"],
+    ("UNICAL", "Dipartimento di Ingegneria Informatica, Modellistica, Elettronica e Sistemistica"): [
+        "computer-electrical-engineering", "it-computer-science"],
+    ("UNICAL", "Dipartimento di Ingegneria Civile"): ["civil-engineering-architecture"],
+    ("UNICAL", "Dipartimento di Scienze Aziendali e Giuridiche"): ["law", "economics-business"],
+    ("UNICAL", "Dipartimento di Scienze Politiche e Sociali"): ["social-political-sciences"],
+    ("UNICAL", "Dipartimento di Studi Umanistici"): ["humanities-languages", "arts-design"],
+    ("UNICAL", "Dipartimento di Fisica"): ["mathematics-physics"],
+}
+
+
+def matching_fields(text, candidates):
+    """Every candidate field whose match_pattern is found in text."""
+    if not text:
+        return []
+    return [
+        field for field in candidates
+        if (field.match_pattern or "").strip() and re.search(field.match_pattern, text, re.IGNORECASE)
+    ]
+
+
+def fields_for(text, faculty, all_fields):
+    """The fields of study for a post: those named in its text, otherwise its faculty's fields."""
+    found = matching_fields(text, all_fields)
+    if found:
+        return found
+    if faculty is not None:
+        return list(faculty.fields.all())
+    return []
+
+
 def matching_faculty(text, candidates):
     """Return the one candidate whose match_pattern is found in text, or None.
 
@@ -116,13 +222,20 @@ def matching_faculty(text, candidates):
     return found[0] if len(found) == 1 else None
 
 
-def load_reference_data(University, Faculty):
-    """Set countries and add missing faculties for the universities that exist.
+def load_reference_data(University, Faculty, StudyField=None):
+    """Add missing fields of study, set countries and add missing faculties.
 
     Takes the model classes so a data migration can pass its historical models.
-    Existing faculties are never overwritten, so changes made in the admin panel stay.
+    Existing rows are never overwritten, so changes made in the admin panel stay; a faculty
+    only gets its fields of study when it has none yet.
     Returns the number of faculties added.
     """
+    fields = {}
+    if StudyField is not None:
+        for slug, name, pattern in STUDY_FIELDS:
+            fields[slug], _ = StudyField.objects.get_or_create(
+                slug=slug, defaults={"name": name, "match_pattern": pattern},
+            )
     added = 0
     for uni in University.objects.all():
         country = UNIVERSITY_COUNTRIES.get(uni.short_name)
@@ -130,9 +243,12 @@ def load_reference_data(University, Faculty):
             uni.country = country
             uni.save(update_fields=["country"])
         for short, name, website, pattern in FACULTIES.get(uni.short_name, []):
-            _, created = Faculty.objects.get_or_create(
+            faculty, created = Faculty.objects.get_or_create(
                 university=uni, name=name,
                 defaults={"short_name": short, "website": website, "match_pattern": pattern},
             )
             added += created
+            slugs = FACULTY_FIELDS.get((uni.short_name, name), [])
+            if fields and slugs and not faculty.fields.exists():
+                faculty.fields.set([fields[slug] for slug in slugs if slug in fields])
     return added

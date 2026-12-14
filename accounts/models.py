@@ -45,6 +45,35 @@ def country_flag(code):
     return "".join(chr(0x1F1E6 + ord(letter) - ord("A")) for letter in code)
 
 
+class StudyField(models.Model):
+    """A field of study shared by all universities (Law, Medicine, IT & computer science ...).
+
+    This is what students choose in the feed's Faculty filter.
+    """
+
+    name = models.CharField(max_length=100, unique=True)
+    slug = models.SlugField(max_length=100, unique=True)
+    match_pattern = models.CharField(
+        max_length=600, blank=True,
+        help_text="A regular expression (case ignored). Posts whose title or text matches it get "
+        "this field automatically. Leave empty to set it only by hand.",
+    )
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "field of study"
+        verbose_name_plural = "fields of study"
+
+    def __str__(self):
+        return self.name
+
+    def clean(self):
+        try:
+            re.compile(self.match_pattern)
+        except re.error as exc:
+            raise ValidationError({"match_pattern": f"Not a valid regular expression: {exc}"})
+
+
 class Faculty(models.Model):
     """A faculty, academy or department of a university (e.g. FPMOZ at SUM, DIMEG at UNICAL)."""
 
@@ -52,6 +81,10 @@ class Faculty(models.Model):
     name = models.CharField(max_length=200)
     short_name = models.CharField(max_length=20, blank=True, help_text="e.g. FPMOZ, DIMEG")
     website = models.URLField(blank=True)
+    fields = models.ManyToManyField(
+        StudyField, blank=True, related_name="faculties",
+        help_text="What this faculty teaches. Its posts get these fields when their text names none.",
+    )
     match_pattern = models.CharField(
         max_length=400, blank=True,
         help_text="A regular expression (case ignored). Imported posts whose title or text "

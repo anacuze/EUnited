@@ -9,7 +9,7 @@ and never changes a university or source that an admin has already edited.
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from accounts.models import Faculty, University
+from accounts.models import Faculty, StudyField, University
 from accounts.reference_data import load_reference_data
 from pulse.models import Source
 
@@ -51,7 +51,7 @@ class Command(BaseCommand):
             )
             if created:
                 self.stdout.write(f"+ university {short}")
-        added = load_reference_data(University, Faculty)
+        added = load_reference_data(University, Faculty, StudyField)
         if added:
             self.stdout.write(f"+ {added} faculties and departments")
         for name, url, kind, pattern, skip, language, uni in SOURCES:

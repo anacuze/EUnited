@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
 from .forms import AdminUserChangeForm, AdminUserCreationForm
-from .models import Club, Faculty, University, User
+from .models import Club, Faculty, StudyField, University, User
 
 
 @admin.register(User)
@@ -36,7 +36,7 @@ class UserAdmin(BaseUserAdmin):
 class FacultyInline(admin.TabularInline):
     model = Faculty
     extra = 0
-    fields = ("short_name", "name", "website", "match_pattern")
+    fields = ("short_name", "name", "website", "fields", "match_pattern")
 
 
 @admin.register(University)
@@ -48,9 +48,21 @@ class UniversityAdmin(admin.ModelAdmin):
 
 @admin.register(Faculty)
 class FacultyAdmin(admin.ModelAdmin):
-    list_display = ("label", "name", "university", "website")
-    list_filter = ("university",)
+    list_display = ("label", "name", "university", "field_list", "website")
+    list_filter = ("university", "fields")
     search_fields = ("name", "short_name")
+    filter_horizontal = ("fields",)
+
+    @admin.display(description="Fields of study")
+    def field_list(self, obj):
+        return ", ".join(f.name for f in obj.fields.all())
+
+
+@admin.register(StudyField)
+class StudyFieldAdmin(admin.ModelAdmin):
+    list_display = ("name", "slug")
+    search_fields = ("name",)
+    prepopulated_fields = {"slug": ("name",)}
 
 
 @admin.register(Club)

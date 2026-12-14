@@ -48,7 +48,8 @@ class PublishPermissionMixin:
 @admin.register(Post)
 class PostAdmin(PublishPermissionMixin, admin.ModelAdmin):
     list_display = ("title", "type", "university", "faculty_col", "status_badge", "submitted_by", "key_date_col", "published_at")
-    list_filter = ("status", "type", "audience", "university__country", "university", "faculty", "tags")
+    list_filter = ("status", "type", "audience", "university__country", "university", "fields", "faculty", "tags")
+    filter_horizontal = ("fields",)
     list_select_related = ("university", "faculty", "club", "source", "author")
     search_fields = ("title", "summary", "body")
     autocomplete_fields = ("tags",)
@@ -57,7 +58,7 @@ class PostAdmin(PublishPermissionMixin, admin.ModelAdmin):
     date_hierarchy = "created_at"
     fieldsets = (
         (None, {"fields": ("type", "audience", "title", "summary", "body", "image_url", "language", "tags")}),
-        ("Where it comes from", {"fields": ("university", "faculty", "club", "author", "source", "source_url")}),
+        ("Where it comes from", {"fields": ("university", "faculty", "fields", "club", "author", "source", "source_url")}),
         ("Dates", {
             "fields": ("deadline", "event_start", "event_end", "location"),
             "description": "Mobility: deadline required. Events: start required. "
@@ -129,6 +130,11 @@ class PostAdmin(PublishPermissionMixin, admin.ModelAdmin):
             previous.deadline != obj.deadline or previous.event_start != obj.event_start
         ):
             reschedule_for_post(obj)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        # Left empty: fill the fields of study from the text or the faculty.
+        form.instance.fill_fields()
 
 
 @admin.register(ReviewQueue)

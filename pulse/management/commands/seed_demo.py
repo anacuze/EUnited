@@ -13,7 +13,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
-from accounts.models import Club, Faculty, University, User
+from accounts.models import Club, Faculty, StudyField, University, User
 from accounts.reference_data import load_reference_data
 from pulse.management.commands.setup_sources import SOURCES, UNIVERSITIES, source_defaults
 from pulse.models import Post, Source, Tag
@@ -42,7 +42,7 @@ class Command(BaseCommand):
                 short_name=short, defaults={"name": name, "email_domain": domain, "website": web}
             )
 
-        load_reference_data(University, Faculty)
+        load_reference_data(University, Faculty, StudyField)
 
         sources = {}
         for name, url, kind, pattern, skip, language, uni in SOURCES:
@@ -140,6 +140,7 @@ class Command(BaseCommand):
             post.full_clean()
             post.save()
             post.tags.set([tags[t] for t in tag_names])
+            post.fill_fields()
             created += 1
 
         self.stdout.write(self.style.SUCCESS(f"Sample data ready – {created} new post(s)."))

@@ -1,5 +1,7 @@
 from django import forms
 
+from accounts.models import StudyField
+
 from .models import Comment, Post, Tag
 
 
@@ -17,11 +19,17 @@ class ClubPostForm(forms.ModelForm):
     tags = forms.ModelMultipleChoiceField(
         queryset=Tag.objects.all(), required=False, widget=forms.CheckboxSelectMultiple
     )
+    fields = forms.ModelMultipleChoiceField(
+        queryset=StudyField.objects.all(), required=False, widget=forms.CheckboxSelectMultiple,
+        label="Fields of study (optional)",
+        help_text="Students find the post under these in the Faculty filter. "
+        "Leave empty and we'll pick them from the text or the faculty.",
+    )
 
     class Meta:
         model = Post
         fields = (
-            "club", "faculty", "type", "audience", "title", "summary", "body", "image_url", "source_url", "language",
+            "club", "faculty", "fields", "type", "audience", "title", "summary", "body", "image_url", "source_url", "language",
             "tags", "deadline", "event_start", "event_end", "location",
         )
         widgets = {
@@ -62,6 +70,7 @@ class ClubPostForm(forms.ModelForm):
         if commit:
             post.save()
             self.save_m2m()
+            post.fill_fields()
         return post
 
     def _post_clean(self):

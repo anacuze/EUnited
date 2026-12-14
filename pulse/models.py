@@ -8,8 +8,8 @@ from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 
-from accounts.models import Club, Faculty, University
-from accounts.reference_data import matching_faculty
+from accounts.models import Club, Faculty, StudyField, University
+from accounts.reference_data import fields_for, matching_faculty
 
 
 class Source(models.Model):
@@ -164,6 +164,11 @@ class Post(models.Model):
         help_text="Leave empty for news about the whole university. Imported posts get it "
         "automatically when their text names exactly one faculty.",
     )
+    fields = models.ManyToManyField(
+        StudyField, blank=True, related_name="posts", verbose_name="fields of study",
+        help_text="Students find the post under these in the Faculty filter. Filled in automatically "
+        "from the text or the faculty when left empty.",
+    )
     source = models.ForeignKey(
         Source, null=True, blank=True, on_delete=models.SET_NULL, related_name="posts",
         help_text="Set when the post was imported automatically.",
@@ -258,6 +263,16 @@ class Post(models.Model):
             errors["faculty"] = "This faculty belongs to another university."
         if errors:
             raise ValidationError(errors)
+
+    def fill_fields(self):
+        """Give a saved post its fields of study if it has none yet. Returns the fields set."""
+        if self.pk is None or self.fields.exists():
+            return []
+        text = "\n".join([self.title or "", self.summary or "", self.body or ""])
+        found = fields_for(text, self.faculty, StudyField.objects.all())
+        if found:
+            self.fields.set(found)
+        return found
 
     def guess_faculty(self):
         """The faculty named in this post's title, summary or text, if exactly one is named.

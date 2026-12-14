@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from accounts.models import Faculty, University, country_flag
+from accounts.models import StudyField, University, country_flag
 from accounts.reference_data import COUNTRY_CHOICES
 
 from . import services
@@ -20,38 +20,53 @@ from .models import Comment, CommentReport, Follow, Like, Post, Tag
 COUNTRY_NAMES = dict(COUNTRY_CHOICES)
 
 
+def _values(request, name, allowed=None, upper=False):
+    """The distinct non-empty values of a repeated GET parameter (?type=event&type=news)."""
+    values = []
+    for value in request.GET.getlist(name):
+        value = value.strip().upper() if upper else value.strip()
+        if value and value not in values and (allowed is None or value in allowed):
+            values.append(value)
+    return values
+
+
 def _apply_filters(request, queryset):
-    """Filter by ?country=IT&university=SUM&faculty=4&type=event&tag=erasmus&level=master&q=text.
+    """Filter by ?country=IT&university=SUM&field=law&type=event&tag=erasmus&level=master&q=text.
+
+    Every filter can be given more than once (?country=BA&country=IT): posts that match any
+    of the values are shown. Different filters combine, so ?country=IT&type=event means
+    events in Italy. (?faculty=4 filters by one faculty, for links from a faculty's page.)
 
     Returns (queryset, active filters).
     """
     active = {
-        "country": request.GET.get("country", "").upper(),
-        "university": request.GET.get("university", ""),
-        "faculty": request.GET.get("faculty", ""),
-        "type": request.GET.get("type", ""),
-        "tag": request.GET.get("tag", ""),
+        "country": _values(request, "country", COUNTRY_NAMES, upper=True),
+        "university": _values(request, "university"),
+        "field": _values(request, "field"),
+        "type": _values(request, "type", Post.Type.values),
+        "level": _values(request, "level", [Post.Audience.BACHELOR, Post.Audience.MASTER]),
+        "tag": _values(request, "tag"),
+        "faculty": [v for v in _values(request, "faculty") if v.isdigit()][:1],
         "q": request.GET.get("q", "").strip(),
-        "level": request.GET.get("level", ""),
     }
-    if active["country"] in COUNTRY_NAMES:
-        queryset = queryset.filter(university__country=active["country"])
-    else:
-        active["country"] = ""
+    if active["country"]:
+        queryset = queryset.filter(university__country__in=active["country"])
     if active["university"]:
-        queryset = queryset.filter(university__short_name__iexact=active["university"])
-    if active["faculty"].isdigit():
-        queryset = queryset.filter(faculty_id=int(active["faculty"]))
-    else:
-        active["faculty"] = ""
-    if active["type"] in Post.Type.values:
-        queryset = queryset.filter(type=active["type"])
+        unis = Q()
+        for short in active["university"]:
+            unis |= Q(university__short_name__iexact=short)
+        queryset = queryset.filter(unis)
+    if active["field"]:
+        queryset = queryset.filter(fields__slug__in=active["field"])
+    if active["faculty"]:
+        queryset = queryset.filter(faculty_id=int(active["faculty"][0]))
+    if active["type"]:
+        queryset = queryset.filter(type__in=active["type"])
     if active["tag"]:
-        queryset = queryset.filter(tags__slug=active["tag"])
-    if active["level"] in (Post.Audience.BACHELOR, Post.Audience.MASTER):
-        queryset = queryset.filter(audience__in=[active["level"], Post.Audience.ALL])
-    else:
-        active["level"] = ""
+        queryset = queryset.filter(tags__slug__in=active["tag"])
+    if active["level"]:
+        # a level also shows the posts meant for everyone
+        queryset = queryset.filter(audience__in=active["level"] + [Post.Audience.ALL])
     if active["q"]:
         q = active["q"]
         queryset = queryset.filter(Q(title__icontains=q) | Q(summary__icontains=q) | Q(body__icontains=q))
@@ -98,18 +113,16 @@ def _render_list(request, base_queryset, template_title, is_archive=False):
     query_without_page = request.GET.copy()
     query_without_page.pop("page", None)
 
+    groups = _filter_groups(active)
     return render(request, "pulse/feed.html", {
         "page": page,
         "closing_soon": closing_soon,
         "liked": liked,
         "followed": followed,
         "active": active,
-        "universities": University.objects.filter(posts__isnull=False).distinct(),
-        "countries": _country_options(),
-        "faculty_groups": _faculty_options(active["faculty"]),
-        "types": Post.Type.choices,
-        "levels": [(Post.Audience.BACHELOR, "Bachelor's"), (Post.Audience.MASTER, "Master's")],
-        "tags": Tag.objects.filter(posts__status=Post.Status.PUBLISHED).distinct(),
+        "filter_groups": groups,
+        "chips": _chips(request, groups),
+        "selected_count": sum(len(g["selected"]) for g in groups),
         "is_archive": is_archive,
         "title": template_title,
         "querystring": query_without_page.urlencode(),
@@ -117,26 +130,77 @@ def _render_list(request, base_queryset, template_title, is_archive=False):
     })
 
 
-def _country_options():
-    """(code, flag, name) for every country that has published posts, by name."""
-    codes = (
+def _filter_groups(active):
+    """The groups of checkboxes in the filter panel, in the order they are shown.
+
+    Each option is (value, label, flag). Only options that have published posts are listed,
+    plus any that are selected, so a filter never leads to an empty list on its own.
+    """
+    published = Q(posts__status=Post.Status.PUBLISHED)
+    universities = University.objects.filter(published | Q(short_name__in=active["university"])).distinct()
+    fields = _field_options(active["field"])
+    tags = Tag.objects.filter(published | Q(slug__in=active["tag"])).distinct()
+    groups = [
+        ("country", "Country", [(code, name, flag) for code, flag, name in _country_options(active["country"])]),
+        ("university", "University", [(u.short_name, u.short_name, u.flag) for u in universities]),
+        ("field", "Faculty", [(f.slug, f.name, "") for f in fields]),
+        ("type", "Type", [(value, label, "") for value, label in Post.Type.choices]),
+        ("level", "Level of study", [
+            (Post.Audience.BACHELOR, "Bachelor's", ""), (Post.Audience.MASTER, "Master's", "")]),
+        ("tag", "Tag", [(t.slug, f"#{t.name}", "") for t in tags]),
+    ]
+    result = []
+    for name, label, options in groups:
+        selected = set(active[name])
+        if name == "university":
+            selected = {o[0] for o in options if o[0].upper() in {v.upper() for v in active[name]}}
+        result.append({
+            "name": name, "label": label, "selected": selected,
+            "options": [
+                {"value": value, "label": text, "flag": flag, "checked": value in selected}
+                for value, text, flag in options
+            ],
+        })
+    return [g for g in result if g["options"]]
+
+
+def _chips(request, groups):
+    """One removable chip per selected filter value: (label, link without that value)."""
+    chips = []
+    for group in groups:
+        for option in group["options"]:
+            if not option["checked"]:
+                continue
+            query = request.GET.copy()
+            query.pop("page", None)
+            query.setlist(group["name"], [
+                v for v in query.getlist(group["name"]) if v.strip().upper() != option["value"].upper()
+            ])
+            chips.append({
+                "label": f'{option["flag"]} {option["label"]}'.strip(),
+                "group": group["label"],
+                "url": f"{request.path}?{query.urlencode()}" if query else request.path,
+            })
+    return chips
+
+
+def _country_options(selected=()):
+    """(code, flag, name) for every country that has published posts (or is selected), by name."""
+    codes = set(
         University.objects.filter(posts__status=Post.Status.PUBLISHED)
-        .exclude(country="").values_list("country", flat=True).distinct()
-    )
-    options = [(code, country_flag(code), COUNTRY_NAMES.get(code, code)) for code in set(codes)]
+        .exclude(country="").values_list("country", flat=True)
+    ) | set(selected)
+    options = [(code, country_flag(code), COUNTRY_NAMES.get(code, code)) for code in codes]
     # Europe-wide (EUPeace) last, countries alphabetically before it
     return sorted(options, key=lambda o: (o[0] == "EU", o[2]))
 
 
-def _faculty_options(selected):
-    """Faculties that have published posts (plus the selected one), grouped by university."""
+def _field_options(selected):
+    """Fields of study that have published posts (plus the selected ones), by name."""
     has_posts = Q(posts__status=Post.Status.PUBLISHED)
     if selected:
-        has_posts |= Q(pk=selected)
-    groups = {}
-    for faculty in Faculty.objects.filter(has_posts).select_related("university").distinct():
-        groups.setdefault(faculty.university.short_name, []).append(faculty)
-    return sorted(groups.items())
+        has_posts |= Q(slug__in=selected)
+    return StudyField.objects.filter(has_posts).distinct()
 
 
 def feed(request):

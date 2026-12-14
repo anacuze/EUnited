@@ -330,6 +330,7 @@ def import_source(source, limit=None, dry_run=False):
             if not dry_run:
                 with transaction.atomic():
                     post.save()
+                    post.fill_fields()
         except ValidationError as exc:
             result.errors.append(f"Skipped {item.url}: {'; '.join(exc.messages)}")
             continue

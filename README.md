@@ -6,7 +6,8 @@ Euro-Chat and the Campus Mixer will be added as new Django apps next to `pulse/`
 
 ## What works now
 
-- **Feed** (`/`): newest posts first, mobile-first. You can filter by country, university, faculty, type, level (bachelor's or master's) and tag, and search posts. Every card shows the country flag of its university and, when it has one, the faculty.
+- **Feed** (`/`): newest posts first, mobile-first. Filter by country, university, faculty (field of study: Law, Medicine, IT & computer science …), type, level (bachelor's or master's) and tag, and search posts. On computers the filters are a *Filter by* column of checkboxes and every tick applies at once; on phones they sit in a *Filters* drop-down with a *Show results* button. Several values can be ticked in each filter (e.g. Italy and Bosnia and Herzegovina); the chosen ones show as chips above the posts, each with an x to remove it. Every card shows the country flag of its university and, when it has one, the faculty.
+- **Look**: follows the [EUPeace Brandbook](https://www.eupeace.eu/wp-content/uploads/EUPeace_Brandbook.pdf): the EUPeace blues and yellows and the Titillium Web typeface (self-hosted in `static/fonts`).
 - **Closing soon**: a strip at the top of the feed showing deadlines and events in the next 7 days.
 - **Archive** (`/archive/`): posts whose deadline or event date has passed move here automatically.
 - **Likes**: one per student per post.
@@ -127,7 +128,9 @@ What to know:
 
 Every university has a **country** (SUM: Bosnia and Herzegovina, UNICAL: Italy, EUPeace: Europe-wide). The feed shows its flag on each card and has a *Country* filter.
 
-Every post can have a **faculty**: one of the 13 units of SUM (10 faculties, the Academy of Fine Arts, the University Department of Traffic and Logistics and the Theological-Catechetical Institute) or one of the 14 departments of UNICAL. Empty means news about the whole university. The *Faculty* filter lists only faculties that have published posts.
+The feed's *Faculty* filter lists **fields of study**, shared by all universities: Law, Medicine, Health sciences, Pharmacy, Economics & business, IT & computer science, Computer & electrical engineering, Mechanical & industrial engineering, Civil engineering & architecture, Environmental science, Biology & biotechnology, Chemistry, Mathematics & physics, Agriculture & food technology, Education & teaching, Humanities & languages, Social & political sciences, Arts & design, Theology, Traffic & logistics. A post gets the fields named in its text; when its text names none, it gets the fields its faculty teaches (each faculty is linked to its fields in the admin panel). Editors and clubs can also choose them by hand, and fields set by hand are never changed.
+
+Every post can also have a **faculty**: one of the 13 units of SUM (10 faculties, the Academy of Fine Arts, the University Department of Traffic and Logistics and the Theological-Catechetical Institute) or one of the 14 departments of UNICAL. Empty means news about the whole university. The *Faculty* filter lists only faculties that have published posts.
 
 - **Imported posts** get their faculty automatically when their title, summary or text names exactly one faculty, e.g. "FPMOZ" or "Ekonomskog fakulteta". Each faculty's *match pattern* (a regular expression, in the admin panel under *Faculties*) decides what counts as naming it. When a post names two faculties, it gets none and an editor can choose.
 - A **source** can belong to a faculty (e.g. a faculty's own news page): every post from it gets that faculty.
