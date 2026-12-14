@@ -9,24 +9,41 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from accounts.models import University
+from accounts.models import Faculty, University, country_flag
+from accounts.reference_data import COUNTRY_CHOICES
 
 from . import services
 from .forms import ClubPostForm, CommentForm
 from .models import Comment, CommentReport, Follow, Like, Post, Tag
 
 
+COUNTRY_NAMES = dict(COUNTRY_CHOICES)
+
+
 def _apply_filters(request, queryset):
-    """Filter by ?university=SUM&type=event&tag=erasmus&q=text. Returns (queryset, active filters)."""
+    """Filter by ?country=IT&university=SUM&faculty=4&type=event&tag=erasmus&level=master&q=text.
+
+    Returns (queryset, active filters).
+    """
     active = {
+        "country": request.GET.get("country", "").upper(),
         "university": request.GET.get("university", ""),
+        "faculty": request.GET.get("faculty", ""),
         "type": request.GET.get("type", ""),
         "tag": request.GET.get("tag", ""),
         "q": request.GET.get("q", "").strip(),
         "level": request.GET.get("level", ""),
     }
+    if active["country"] in COUNTRY_NAMES:
+        queryset = queryset.filter(university__country=active["country"])
+    else:
+        active["country"] = ""
     if active["university"]:
         queryset = queryset.filter(university__short_name__iexact=active["university"])
+    if active["faculty"].isdigit():
+        queryset = queryset.filter(faculty_id=int(active["faculty"]))
+    else:
+        active["faculty"] = ""
     if active["type"] in Post.Type.values:
         queryset = queryset.filter(type=active["type"])
     if active["tag"]:
@@ -45,7 +62,7 @@ def _with_counts(queryset):
     # Django ignores Meta.ordering once a query is grouped for Count(), so order explicitly:
     # newest posts first.
     return (
-        queryset.select_related("university", "club").prefetch_related("tags")
+        queryset.select_related("university", "faculty", "club").prefetch_related("tags")
         .annotate(
             like_count=Count("likes", distinct=True),
             comment_count=Count(
@@ -88,6 +105,8 @@ def _render_list(request, base_queryset, template_title, is_archive=False):
         "followed": followed,
         "active": active,
         "universities": University.objects.filter(posts__isnull=False).distinct(),
+        "countries": _country_options(),
+        "faculty_groups": _faculty_options(active["faculty"]),
         "types": Post.Type.choices,
         "levels": [(Post.Audience.BACHELOR, "Bachelor's"), (Post.Audience.MASTER, "Master's")],
         "tags": Tag.objects.filter(posts__status=Post.Status.PUBLISHED).distinct(),
@@ -96,6 +115,28 @@ def _render_list(request, base_queryset, template_title, is_archive=False):
         "querystring": query_without_page.urlencode(),
         "has_filters": any(active.values()),
     })
+
+
+def _country_options():
+    """(code, flag, name) for every country that has published posts, by name."""
+    codes = (
+        University.objects.filter(posts__status=Post.Status.PUBLISHED)
+        .exclude(country="").values_list("country", flat=True).distinct()
+    )
+    options = [(code, country_flag(code), COUNTRY_NAMES.get(code, code)) for code in set(codes)]
+    # Europe-wide (EUPeace) last, countries alphabetically before it
+    return sorted(options, key=lambda o: (o[0] == "EU", o[2]))
+
+
+def _faculty_options(selected):
+    """Faculties that have published posts (plus the selected one), grouped by university."""
+    has_posts = Q(posts__status=Post.Status.PUBLISHED)
+    if selected:
+        has_posts |= Q(pk=selected)
+    groups = {}
+    for faculty in Faculty.objects.filter(has_posts).select_related("university").distinct():
+        groups.setdefault(faculty.university.short_name, []).append(faculty)
+    return sorted(groups.items())
 
 
 def feed(request):

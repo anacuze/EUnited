@@ -47,8 +47,9 @@ class PublishPermissionMixin:
 
 @admin.register(Post)
 class PostAdmin(PublishPermissionMixin, admin.ModelAdmin):
-    list_display = ("title", "type", "university", "status_badge", "submitted_by", "key_date_col", "published_at")
-    list_filter = ("status", "type", "audience", "university", "tags")
+    list_display = ("title", "type", "university", "faculty_col", "status_badge", "submitted_by", "key_date_col", "published_at")
+    list_filter = ("status", "type", "audience", "university__country", "university", "faculty", "tags")
+    list_select_related = ("university", "faculty", "club", "source", "author")
     search_fields = ("title", "summary", "body")
     autocomplete_fields = ("tags",)
     readonly_fields = ("approved_by", "published_at", "created_at", "updated_at", "source")
@@ -56,7 +57,7 @@ class PostAdmin(PublishPermissionMixin, admin.ModelAdmin):
     date_hierarchy = "created_at"
     fieldsets = (
         (None, {"fields": ("type", "audience", "title", "summary", "body", "image_url", "language", "tags")}),
-        ("Where it comes from", {"fields": ("university", "club", "author", "source", "source_url")}),
+        ("Where it comes from", {"fields": ("university", "faculty", "club", "author", "source", "source_url")}),
         ("Dates", {
             "fields": ("deadline", "event_start", "event_end", "location"),
             "description": "Mobility: deadline required. Events: start required. "
@@ -64,6 +65,10 @@ class PostAdmin(PublishPermissionMixin, admin.ModelAdmin):
         }),
         ("Publishing", {"fields": ("status", "rejection_reason", "approved_by", "published_at", "created_at", "updated_at")}),
     )
+
+    @admin.display(description="Faculty", ordering="faculty__short_name")
+    def faculty_col(self, obj):
+        return obj.faculty.label if obj.faculty else "–"
 
     @admin.display(description="Status", ordering="status")
     def status_badge(self, obj):
@@ -147,9 +152,9 @@ class ReviewQueueAdmin(PostAdmin):
 
 @admin.register(Source)
 class SourceAdmin(admin.ModelAdmin):
-    list_display = ("name", "url", "kind", "university", "language", "active", "last_checked_at")
+    list_display = ("name", "url", "kind", "university", "faculty", "language", "active", "last_checked_at")
     fields = (
-        "name", "url", "kind", "university", "language", "link_pattern", "skip_pattern",
+        "name", "url", "kind", "university", "faculty", "language", "link_pattern", "skip_pattern",
         "active", "last_checked_at",
     )
     list_filter = ("kind", "active", "university")

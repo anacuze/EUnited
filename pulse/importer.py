@@ -288,7 +288,7 @@ def find_new_items(source, limit, errors):
 
 def build_post(source, item):
     summary = shorten(item.summary, SUMMARY_MAX) or shorten(item.title, SUMMARY_MAX)
-    return Post(
+    post = Post(
         type=Post.Type.NEWS,
         status=Post.Status.DRAFT,
         title=shorten(item.title, TITLE_MAX),
@@ -300,6 +300,9 @@ def build_post(source, item):
         university=source.university,
         source=source,
     )
+    # A faculty's own news page sets the faculty; otherwise look for one named in the text.
+    post.faculty = source.faculty or post.guess_faculty()
+    return post
 
 
 def import_source(source, limit=None, dry_run=False):

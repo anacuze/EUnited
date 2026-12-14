@@ -26,7 +26,7 @@
           <span class="ticket-body">
             <span class="ticket-when{% if post.days_left <= 1 %} is-urgent{% endif %}">{% if post.deadline %}Deadline{% else %}Starts{% endif %} {% if post.days_left == 0 %}today{% elif post.days_left == 1 %}tomorrow{% else %}in {{ post.days_left }} days{% endif %}</span>
             <span class="ticket-title">{{ post.title }}</span>
-            <span class="ticket-meta"><span class="type-dot" aria-hidden="true"></span>{{ post.get_type_display }}<span class="uni">{{ post.university.short_name }}</span></span>
+            <span class="ticket-meta"><span class="type-dot" aria-hidden="true"></span>{{ post.get_type_display }}<span class="uni">{% if post.university.flag %}<span class="flag" aria-hidden="true">{{ post.university.flag }}</span> {% endif %}{{ post.university.short_name }}</span></span>
           </span>
         </a>
       {% endfor %}
@@ -41,9 +41,21 @@
       <input type="search" name="q" value="{{ active.q }}" placeholder="Search posts">
     </label>
     <div class="filter-row">
+      <select name="country" aria-label="Country">
+        <option value="">Country</option>
+        {% for code, flag, name in countries %}<option value="{{ code }}" {% if active.country == code %}selected{% endif %}>{{ flag }} {{ name }}</option>{% endfor %}
+      </select>
       <select name="university" aria-label="University">
         <option value="">University</option>
         {% for uni in universities %}<option value="{{ uni.short_name }}" {% if active.university|upper == uni.short_name|upper %}selected{% endif %}>{{ uni.short_name }}</option>{% endfor %}
+      </select>
+      <select name="faculty" aria-label="Faculty">
+        <option value="">Faculty</option>
+        {% for uni_name, faculties in faculty_groups %}
+          <optgroup label="{{ uni_name }}">
+            {% for faculty in faculties %}<option value="{{ faculty.pk }}" {% if active.faculty == faculty.pk|stringformat:"d" %}selected{% endif %}>{{ faculty.label }}{% if faculty.short_name %} – {{ faculty.name }}{% endif %}</option>{% endfor %}
+          </optgroup>
+        {% endfor %}
       </select>
       <select name="type" aria-label="Type">
         <option value="">Type</option>

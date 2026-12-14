@@ -221,7 +221,7 @@ img { max-width: 100%; height: auto; }
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .ticket-meta { display: flex; align-items: center; gap: .4rem; font-size: .8rem; color: var(--muted); }
-.ticket-meta .uni { margin-left: .35rem; font-weight: 700; color: var(--text-soft); }
+.ticket-meta .uni { white-space: nowrap; margin-left: .35rem; font-weight: 700; color: var(--text-soft); }
 @media (min-width: 960px) {
   .tickets { flex-direction: column; overflow: visible; margin: 0; padding: 0; }
   .ticket { flex: none; }
@@ -246,8 +246,7 @@ img { max-width: 100%; height: auto; }
 .js .filter-submit { display: none; }
 .clear { justify-self: start; font-size: .9rem; font-weight: 550; }
 @media (min-width: 720px) {
-  .filter-row { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
-  .js .filter-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .filter-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 input, select, textarea {
@@ -485,4 +484,11 @@ a.action { text-decoration: none; }
 .card-meta .level {
   padding: .05rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 650;
   background: var(--bg-deep); color: var(--text-soft);
+}
+
+/* country flag next to the university, and the faculty badge */
+.flag { font-size: 1.05em; line-height: 1; vertical-align: -.05em; }
+.card-meta .faculty {
+  padding: .05rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 650;
+  border: 1px solid var(--line); color: var(--text-soft);
 }

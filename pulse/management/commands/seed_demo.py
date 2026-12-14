@@ -13,7 +13,8 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
-from accounts.models import Club, University, User
+from accounts.models import Club, Faculty, University, User
+from accounts.reference_data import load_reference_data
 from pulse.management.commands.setup_sources import SOURCES, UNIVERSITIES, source_defaults
 from pulse.models import Post, Source, Tag
 
@@ -40,6 +41,8 @@ class Command(BaseCommand):
             unis[short], _ = University.objects.update_or_create(
                 short_name=short, defaults={"name": name, "email_domain": domain, "website": web}
             )
+
+        load_reference_data(University, Faculty)
 
         sources = {}
         for name, url, kind, pattern, skip, language, uni in SOURCES:
@@ -86,7 +89,7 @@ class Command(BaseCommand):
              {"deadline": d(6), "event_start": d(40, 9), "event_end": d(41, 17), "location": "UNICAL, Rende"},
              "published"),
             ("event", "SWITCH coding night: build your first web app (sample)",
-             "Bring a laptop – we'll build a small Django app together. Pizza included.",
+             "Bring a laptop – we'll build a small Django app together at FPMOZ. Pizza included.",
              "SUM", ["IT"], {"event_start": d(1, 18), "event_end": d(1, 22), "location": "FPMOZ, room 12",
                              "club": switch, "author": club_user}, "published"),
             ("event", "International students welcome evening (sample)",
@@ -94,7 +97,7 @@ class Command(BaseCommand):
              "UNICAL", ["Culture"], {"event_start": d(9, 19), "location": "UNICAL campus, Piazza Vermicelli"},
              "published"),
             ("mobility", "Summer school on European law (sample)",
-             "Two weeks in July, fully funded for EUPeace students.",
+             "Two weeks in July at DiScAG, fully funded for EUPeace students.",
              "UNICAL", ["Law", "Scholarship"], {"deadline": d(21), "audience": "master"}, "published"),
             ("news", "New study rooms open in the central library (sample)",
              "Three new rooms can be booked online, open until 22:00 on weekdays.",
@@ -111,7 +114,7 @@ class Command(BaseCommand):
              "Sign up your team of three. Finals on Saturday.",
              "SUM", ["Sport"], {"event_start": d(-3, 16), "location": "SUM sports hall"}, "published"),
             ("mobility", "Research internship in Mostar (sample)",
-             "Paid internship at a research lab, already closed – shows in the archive.",
+             "Paid internship at an FSRE research lab, already closed – shows in the archive.",
              "SUM", ["Research", "Career"], {"deadline": d(-10), "audience": "master"}, "published"),
             # Waiting in the review queue
             ("event", "SWITCH hackathon: apps for inclusion (sample)",
@@ -133,6 +136,7 @@ class Command(BaseCommand):
             if status == "published":
                 post.published_at = now - timedelta(hours=3 * i + 1)
                 post.approved_by = admin
+            post.faculty = post.guess_faculty()
             post.full_clean()
             post.save()
             post.tags.set([tags[t] for t in tag_names])

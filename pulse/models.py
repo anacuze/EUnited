@@ -8,7 +8,8 @@ from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 
-from accounts.models import Club, University
+from accounts.models import Club, Faculty, University
+from accounts.reference_data import matching_faculty
 
 
 class Source(models.Model):
@@ -39,6 +40,10 @@ class Source(models.Model):
         help_text="Language code of this website's posts (en, hr, it). Used when the page doesn't say.",
     )
     university = models.ForeignKey(University, on_delete=models.PROTECT, related_name="sources")
+    faculty = models.ForeignKey(
+        Faculty, null=True, blank=True, on_delete=models.SET_NULL, related_name="sources",
+        help_text="Set for a faculty's own news page: every post from it gets this faculty.",
+    )
     active = models.BooleanField(default=True, help_text="The importer skips sources that are not active.")
     last_checked_at = models.DateTimeField(null=True, blank=True)
 
@@ -50,6 +55,8 @@ class Source(models.Model):
 
     def clean(self):
         errors = {}
+        if self.faculty_id and self.university_id and self.faculty.university_id != self.university_id:
+            errors["faculty"] = "This faculty belongs to another university."
         for name in ("link_pattern", "skip_pattern"):
             try:
                 re.compile(getattr(self, name))
@@ -152,6 +159,11 @@ class Post(models.Model):
     )
 
     university = models.ForeignKey(University, on_delete=models.PROTECT, related_name="posts")
+    faculty = models.ForeignKey(
+        Faculty, null=True, blank=True, on_delete=models.SET_NULL, related_name="posts",
+        help_text="Leave empty for news about the whole university. Imported posts get it "
+        "automatically when their text names exactly one faculty.",
+    )
     source = models.ForeignKey(
         Source, null=True, blank=True, on_delete=models.SET_NULL, related_name="posts",
         help_text="Set when the post was imported automatically.",
@@ -242,8 +254,20 @@ class Post(models.Model):
             errors["event_start"] = "An event needs a start date and time."
         if self.event_start and self.event_end and self.event_end < self.event_start:
             errors["event_end"] = "The event cannot end before it starts."
+        if self.faculty_id and self.university_id and self.faculty.university_id != self.university_id:
+            errors["faculty"] = "This faculty belongs to another university."
         if errors:
             raise ValidationError(errors)
+
+    def guess_faculty(self):
+        """The faculty named in this post's title, summary or text, if exactly one is named.
+
+        Only faculties of the post's own university are considered.
+        """
+        if not self.university_id:
+            return None
+        text = "\n".join([self.title or "", self.summary or "", self.body or ""])
+        return matching_faculty(text, Faculty.objects.filter(university_id=self.university_id))
 
     # --- helpers used by templates and reminders --------------------------
 

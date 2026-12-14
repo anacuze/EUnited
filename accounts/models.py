@@ -1,6 +1,10 @@
+import re
+
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.exceptions import ValidationError
 from django.db import models
+
+from .reference_data import COUNTRY_CHOICES
 
 
 class University(models.Model):
@@ -15,6 +19,11 @@ class University(models.Model):
         "Leave empty if sign-up is not allowed for this university.",
     )
     website = models.URLField(blank=True)
+    country = models.CharField(
+        max_length=2, blank=True, choices=COUNTRY_CHOICES,
+        help_text="Used for the country filter and the flag on posts. "
+        "EUPeace (Europe-wide) for the alliance itself.",
+    )
 
     class Meta:
         ordering = ["short_name"]
@@ -22,6 +31,54 @@ class University(models.Model):
 
     def __str__(self):
         return self.short_name
+
+    @property
+    def flag(self):
+        return country_flag(self.country)
+
+
+def country_flag(code):
+    """The flag emoji for a two-letter country code ("EU" gives the EU flag)."""
+    code = (code or "").upper()
+    if len(code) != 2 or not code.isalpha():
+        return ""
+    return "".join(chr(0x1F1E6 + ord(letter) - ord("A")) for letter in code)
+
+
+class Faculty(models.Model):
+    """A faculty, academy or department of a university (e.g. FPMOZ at SUM, DIMEG at UNICAL)."""
+
+    university = models.ForeignKey(University, on_delete=models.CASCADE, related_name="faculties")
+    name = models.CharField(max_length=200)
+    short_name = models.CharField(max_length=20, blank=True, help_text="e.g. FPMOZ, DIMEG")
+    website = models.URLField(blank=True)
+    match_pattern = models.CharField(
+        max_length=400, blank=True,
+        help_text="A regular expression (case ignored). Imported posts whose title or text "
+        "matches it get this faculty automatically, e.g. \\bFPMOZ\\b|prirodoslovno-matematičk. "
+        "Leave empty to set the faculty only by hand.",
+    )
+
+    class Meta:
+        ordering = ["university__short_name", "short_name", "name"]
+        verbose_name_plural = "faculties"
+        constraints = [
+            models.UniqueConstraint(fields=["university", "name"], name="unique_faculty_per_university"),
+        ]
+
+    def __str__(self):
+        return f"{self.label} ({self.university})"
+
+    @property
+    def label(self):
+        """Short name if there is one, otherwise the full name."""
+        return self.short_name or self.name
+
+    def clean(self):
+        try:
+            re.compile(self.match_pattern)
+        except re.error as exc:
+            raise ValidationError({"match_pattern": f"Not a valid regular expression: {exc}"})
 
 
 class UserManager(BaseUserManager):

@@ -2,7 +2,8 @@
 <article class="card type-{{ post.type }}{% if post.is_expired %} is-expired{% endif %}">
   <div class="card-meta">
     <span class="type-label"><span class="type-dot" aria-hidden="true"></span>{{ post.get_type_display }}</span>
-    <span class="uni">{{ post.university.short_name }}</span>
+    <span class="uni"{% if post.university.country %} title="{{ post.university.get_country_display }}"{% endif %}>{% if post.university.flag %}<span class="flag" aria-hidden="true">{{ post.university.flag }}</span> {% endif %}{{ post.university.short_name }}</span>
+    {% if post.faculty %}<span class="faculty" title="{{ post.faculty.name }}">{{ post.faculty.label }}</span>{% endif %}
     {% if post.audience != "all" %}<span class="level">{% if post.audience == "bachelor" %}Bachelor's{% else %}Master's{% endif %}</span>{% endif %}
     {% if post.published_at %}<time class="card-published" datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j M Y" }}</time>{% endif %}
   </div>

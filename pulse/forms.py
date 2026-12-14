@@ -21,7 +21,7 @@ class ClubPostForm(forms.ModelForm):
     class Meta:
         model = Post
         fields = (
-            "club", "type", "audience", "title", "summary", "body", "image_url", "source_url", "language",
+            "club", "faculty", "type", "audience", "title", "summary", "body", "image_url", "source_url", "language",
             "tags", "deadline", "event_start", "event_end", "location",
         )
         widgets = {
@@ -31,7 +31,11 @@ class ClubPostForm(forms.ModelForm):
             "summary": forms.Textarea(attrs={"rows": 2}),
             "body": forms.Textarea(attrs={"rows": 8}),
         }
-        labels = {"source_url": "Link (optional)", "image_url": "Image URL (optional)"}
+        labels = {
+            "source_url": "Link (optional)",
+            "image_url": "Image URL (optional)",
+            "faculty": "Faculty (optional)",
+        }
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -39,6 +43,13 @@ class ClubPostForm(forms.ModelForm):
         self.fields["club"].queryset = user.clubs.filter(verified=True) if user else self.fields["club"].queryset.none()
         self.fields["club"].required = True
         self.fields["club"].empty_label = None
+        # Only the faculties of the clubs' own universities; empty means the whole university.
+        club_unis = self.fields["club"].queryset.values("university")
+        self.fields["faculty"].queryset = (
+            self.fields["faculty"].queryset.filter(university__in=club_unis).select_related("university")
+        )
+        self.fields["faculty"].empty_label = "Whole university"
+        self.fields["faculty"].label_from_instance = lambda f: f"{f.label} – {f.name}" if f.short_name else f.name
         self.fields["type"].choices = [("", "Choose a type")] + list(Post.Type.choices)
         for name in ("deadline", "event_start", "event_end"):
             self.fields[name].input_formats = ["%Y-%m-%dT%H:%M"]

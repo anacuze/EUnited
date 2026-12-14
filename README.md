@@ -6,7 +6,7 @@ Euro-Chat and the Campus Mixer will be added as new Django apps next to `pulse/`
 
 ## What works now
 
-- **Feed** (`/`): newest posts first, mobile-first. You can filter by university, type, level (bachelor's or master's) and tag, and search posts.
+- **Feed** (`/`): newest posts first, mobile-first. You can filter by country, university, faculty, type, level (bachelor's or master's) and tag, and search posts. Every card shows the country flag of its university and, when it has one, the faculty.
 - **Closing soon**: a strip at the top of the feed showing deadlines and events in the next 7 days.
 - **Archive** (`/archive/`): posts whose deadline or event date has passed move here automatically.
 - **Likes**: one per student per post.
@@ -90,7 +90,8 @@ python manage.py send_reminders        # send due reminders (run every ~10 min o
 python manage.py import_posts          # import new posts from the sources (run every hour on the server)
 python manage.py import_posts --dry-run   # only show what would be imported
 python manage.py createsuperuser       # create a real superadmin
-python manage.py setup_sources         # add the universities and news sources that are missing
+python manage.py setup_sources         # add the universities, faculties and news sources that are missing
+python manage.py assign_faculties      # give posts without a faculty the faculty named in their text
 ```
 
 ## The importer
@@ -121,6 +122,20 @@ What to know:
 - If a source can't be read, the command says why and goes on with the other sources.
 - In the admin panel, select sources in *Sources* and choose *Import new posts from selected sources now* to run it by hand.
 - On the server, run it every hour with cron: `0 * * * *  cd /path/to/EUnited && .venv/bin/python manage.py import_posts`
+
+## Countries and faculties
+
+Every university has a **country** (SUM: Bosnia and Herzegovina, UNICAL: Italy, EUPeace: Europe-wide). The feed shows its flag on each card and has a *Country* filter.
+
+Every post can have a **faculty**: one of the 13 units of SUM (10 faculties, the Academy of Fine Arts, the University Department of Traffic and Logistics and the Theological-Catechetical Institute) or one of the 14 departments of UNICAL. Empty means news about the whole university. The *Faculty* filter lists only faculties that have published posts.
+
+- **Imported posts** get their faculty automatically when their title, summary or text names exactly one faculty, e.g. "FPMOZ" or "Ekonomskog fakulteta". Each faculty's *match pattern* (a regular expression, in the admin panel under *Faculties*) decides what counts as naming it. When a post names two faculties, it gets none and an editor can choose.
+- A **source** can belong to a faculty (e.g. a faculty's own news page): every post from it gets that faculty.
+- **Clubs** can choose the faculty when they submit a post; admins set it in the admin panel.
+- The lists of faculties and the countries are in `accounts/reference_data.py`. `migrate` loads them into an existing database and gives existing posts their faculty; `setup_sources` and `seed_demo` load them into a new one. Admin changes to a faculty are never overwritten.
+- After adding a faculty or changing its match pattern, run `python manage.py assign_faculties` to update posts that have no faculty yet. Faculties set by hand are never changed.
+
+To add a new partner university, add it in *Universities* with its country, then add its faculties there or in `reference_data.py`.
 
 ## Level: bachelor's and master's
 
@@ -181,7 +196,7 @@ Still to check with the team responsible for GDPR (Calabria): whether students a
 
 ```
 eunited/      settings and main URLs
-accounts/     users (log in with email), roles, universities, student clubs, sign-up, deleting an account
+accounts/     users (log in with email), roles, universities, faculties and countries, student clubs, sign-up, deleting an account
 pulse/        the Pulse: posts, tags, sources, likes, bell/follows, notifications
   models.py      data model (see the spec)
   services.py    likes, bell, reminder scheduling and sending, comments
@@ -189,7 +204,7 @@ pulse/        the Pulse: posts, tags, sources, likes, bell/follows, notification
   importer.py    reads RSS feeds and news pages, creates drafts
   admin.py       admin panel + review queue
   views.py       feed, archive, post page, likes, bell, comments, club submissions
-  management/commands/   seed_demo, setup_sources, send_reminders, import_posts
+  management/commands/   seed_demo, setup_sources, send_reminders, import_posts, assign_faculties
 templates/    base layout
 static/css/   eunited.css (mobile-first styles, no framework)
 static/fonts/ Archivo font files, self-hosted (OFL licence)
