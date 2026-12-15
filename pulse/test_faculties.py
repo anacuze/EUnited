@@ -184,6 +184,13 @@ class FeedFilterTests(FacultyTestCase):
         response = self.client.get(reverse("pulse:feed"))
         self.assertContains(response, "🇧🇦")
         self.assertContains(response, '<span class="faculty" title="Fakultet prirodoslovno-matematičkih i odgojnih znanosti">FPMOZ</span>', html=True)
+        self.assertContains(response, "University of Mostar")
+        # in Croatian the interface and the university name are translated, posts keep their text
+        self.client.cookies["django_language"] = "hr"
+        response = self.client.get(reverse("pulse:feed"))
+        self.assertContains(response, "Sveučilište u Mostaru")
+        self.assertContains(response, "Filtriraj po")
+        self.assertContains(response, "FPMOZ news")
 
     def test_filter_options_list_only_values_with_posts(self):
         post = self.make_post(title="FPMOZ news", faculty=self.fpmoz)
@@ -192,7 +199,8 @@ class FeedFilterTests(FacultyTestCase):
         groups = {g["name"]: [o["value"] for o in g["options"]] for g in response.context["filter_groups"]}
         self.assertEqual(groups["country"], ["BA"])
         self.assertEqual(groups["university"], ["SUM"])
-        self.assertEqual(sorted(groups["field"]), sorted(f.slug for f in self.fpmoz.fields.all()))
+        # every field of study is offered, even ones without posts yet
+        self.assertEqual(len(groups["field"]), len(STUDY_FIELDS))
 
     def test_club_form_offers_only_own_university_faculties(self):
         from accounts.models import Club, User
@@ -261,3 +269,26 @@ class StudyFieldTests(FacultyTestCase):
         post = result.created[0]
         self.assertEqual(post.faculty.short_name, "PF")
         self.assertEqual([f.slug for f in post.fields.all()], ["law"])
+
+
+class FacultySourceTests(FacultyTestCase):
+    def test_setup_sources_adds_faculty_news_pages(self):
+        call_command("setup_sources", stdout=StringIO())
+        fpmoz_source = Source.objects.get(name="FPMOZ news")
+        self.assertEqual(fpmoz_source.faculty, self.fpmoz)
+        self.assertEqual(Source.objects.get(name="DIMEG news").faculty, self.dimeg)
+        for source in Source.objects.all():
+            source.full_clean()
+
+    def test_import_with_publish_flag(self):
+        from unittest import mock
+        source = Source.objects.create(name="EF news", url="https://ef.sum.ba/hr/novosti",
+                                       university=self.sum, faculty=self.ef)
+        item = importer.Item(url="https://ef.sum.ba/hr/novosti/x", title="Obavijest studentima")
+        with mock.patch.object(importer, "find_new_items", return_value=[item]):
+            call_command("import_posts", "--publish", stdout=StringIO())
+        post = Post.objects.get(source=source)
+        self.assertEqual(post.status, Post.Status.PUBLISHED)
+        self.assertEqual(post.faculty, self.ef)
+        self.assertEqual([f.slug for f in post.fields.all()], ["economics-business"])
+        self.assertContains(self.client.get(reverse("pulse:feed") + "?field=economics-business"), "Obavijest studentima")

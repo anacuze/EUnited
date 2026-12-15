@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import StudyField
 
@@ -21,9 +22,9 @@ class ClubPostForm(forms.ModelForm):
     )
     fields = forms.ModelMultipleChoiceField(
         queryset=StudyField.objects.all(), required=False, widget=forms.CheckboxSelectMultiple,
-        label="Fields of study (optional)",
-        help_text="Students find the post under these in the Faculty filter. "
-        "Leave empty and we'll pick them from the text or the faculty.",
+        label=_("Fields of study (optional)"),
+        help_text=_("Students find the post under these in the Faculty filter. "
+                    "Leave empty and we'll pick them from the text or the faculty."),
     )
 
     class Meta:
@@ -40,9 +41,30 @@ class ClubPostForm(forms.ModelForm):
             "body": forms.Textarea(attrs={"rows": 8}),
         }
         labels = {
-            "source_url": "Link (optional)",
-            "image_url": "Image URL (optional)",
-            "faculty": "Faculty (optional)",
+            "club": _("Club"),
+            "type": _("Type"),
+            "audience": _("For"),
+            "title": _("Title"),
+            "summary": _("Summary"),
+            "body": _("Text"),
+            "source_url": _("Link (optional)"),
+            "image_url": _("Image URL (optional)"),
+            "language": _("Language of the post"),
+            "tags": _("Tags"),
+            "deadline": _("Deadline"),
+            "event_start": _("Starts"),
+            "event_end": _("Ends"),
+            "location": _("Where"),
+            "faculty": _("Faculty (optional)"),
+        }
+        help_texts = {
+            "summary": _("One or two sentences shown on the card."),
+            "audience": _("Who the post is meant for. Students filtering by level also see posts for everyone."),
+            "language": _("Language code of the post, e.g. en, hr, it."),
+            "deadline": _("Application or submission deadline (mobility, scientific events)."),
+            "location": _("Place or online link."),
+            "faculty": _("Leave empty for news about the whole university."),
+            "source_url": "",
         }
 
     def __init__(self, *args, user=None, **kwargs):
@@ -56,9 +78,10 @@ class ClubPostForm(forms.ModelForm):
         self.fields["faculty"].queryset = (
             self.fields["faculty"].queryset.filter(university__in=club_unis).select_related("university")
         )
-        self.fields["faculty"].empty_label = "Whole university"
+        self.fields["faculty"].empty_label = _("Whole university")
         self.fields["faculty"].label_from_instance = lambda f: f"{f.label} – {f.name}" if f.short_name else f.name
-        self.fields["type"].choices = [("", "Choose a type")] + list(Post.Type.choices)
+        self.fields["fields"].label_from_instance = lambda f: f.display_name
+        self.fields["type"].choices = [("", _("Choose a type"))] + list(Post.Type.choices)
         for name in ("deadline", "event_start", "event_end"):
             self.fields[name].input_formats = ["%Y-%m-%dT%H:%M"]
 
@@ -82,13 +105,13 @@ class ClubPostForm(forms.ModelForm):
 
 class CommentForm(forms.Form):
     body = forms.CharField(
-        label="Your comment",
+        label=_("Your comment"),
         max_length=Comment._meta.get_field("body").max_length,
-        widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Write a comment"}),
+        widget=forms.Textarea(attrs={"rows": 3, "placeholder": _("Write a comment")}),
     )
     accept_rules = forms.BooleanField(
         required=True,
-        error_messages={"required": "Please accept the community rules to comment."},
+        error_messages={"required": _("Please accept the community rules to comment.")},
     )
 
     def __init__(self, *args, user=None, **kwargs):

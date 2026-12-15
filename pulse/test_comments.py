@@ -126,7 +126,7 @@ class AutomaticCheckTests(CommentTestCase):
         self.assertEqual(Comment.objects.count(), 1)
 
     def test_blocked_word_holds_the_comment_for_a_moderator(self):
-        BlockedWord.objects.create(word="  Idiot ")
+        BlockedWord.objects.get_or_create(word="idiot")  # also in the starter list
         self.add("You IDIOT, read the post")
         held = Comment.objects.get()
         self.assertEqual(held.status, "held")

@@ -1,22 +1,23 @@
 {% extends "base.html" %}
-{% block title %}Delete my account · EUnited{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Delete my account" %} · EUnited{% endblock %}
 {% block content %}
 <div class="auth">
-  <h1>Delete my account</h1>
+  <h1>{% translate "Delete my account" %}</h1>
   {% if staff %}
-    <p>You are an editor, moderator or superadmin. To delete this account, ask a superadmin: they can delete it in the admin panel.</p>
-    <p class="muted">Staff accounts can't delete themselves, so the record of what was done in the admin panel can't be wiped with a stolen password.</p>
+    <p>{% translate "You are an editor, moderator or superadmin. To delete this account, ask a superadmin: they can delete it in the admin panel." %}</p>
+    <p class="muted">{% translate "Staff accounts can't delete themselves, so the record of what was done in the admin panel can't be wiped with a stolen password." %}</p>
   {% else %}
-    <p>This deletes your account for good. It can't be undone.</p>
+    <p>{% translate "This deletes your account for good. It can't be undone." %}</p>
     <div class="form-card delete-summary">
-      <p><strong>What is deleted</strong></p>
+      <p><strong>{% translate "What is deleted" %}</strong></p>
       <ul>
-        <li>your name, email address and password</li>
-        <li>your comments ({{ counts.comments }}) and the comments you reported</li>
-        <li>your likes ({{ counts.likes }}) and your reminders ({{ counts.reminders }})</li>
+        <li>{% translate "your name, email address and password" %}</li>
+        <li>{% blocktranslate with n=counts.comments %}your comments ({{ n }}) and the comments you reported{% endblocktranslate %}</li>
+        <li>{% blocktranslate with likes=counts.likes reminders=counts.reminders %}your likes ({{ likes }}) and your reminders ({{ reminders }}){% endblocktranslate %}</li>
       </ul>
-      {% if club_posts %}<p><strong>What stays</strong></p>
-      <ul><li>posts you sent for a student club stay on the Pulse, without your name</li></ul>{% endif %}
+      {% if club_posts %}<p><strong>{% translate "What stays" %}</strong></p>
+      <ul><li>{% translate "posts you sent for a student club stay on the Pulse, without your name" %}</li></ul>{% endif %}
     </div>
     <form method="post" class="form-card">
       {% csrf_token %}
@@ -25,9 +26,9 @@
         {{ form.password }}
         {% for e in form.password.errors %}<small class="error">{{ e }}</small>{% endfor %}
       </div>
-      <button type="submit" class="btn btn-block btn-danger">Delete my account</button>
+      <button type="submit" class="btn btn-block btn-danger">{% translate "Delete my account" %}</button>
     </form>
-    <p class="muted"><a href="{% url 'pulse:feed' %}">Keep my account</a></p>
+    <p class="muted"><a href="{% url 'pulse:feed' %}">{% translate "Keep my account" %}</a></p>
   {% endif %}
 </div>
 {% endblock %}

@@ -194,8 +194,8 @@ img { max-width: 100%; height: auto; }
 }
 .page-head .tabs { grid-row: 1; grid-column: 2; margin-bottom: .35rem; }
 .page-title {
-  font-size: clamp(2.6rem, 11vw, 3.6rem); font-weight: 900;
-  line-height: .95; letter-spacing: -.015em; margin: 0; color: var(--navy);
+  font-size: clamp(2.2rem, 9vw, 2.75rem); font-weight: 600;
+  line-height: 1; letter-spacing: -.005em; margin: 0; color: var(--navy);
 }
 .page-intro { grid-column: 1 / -1; margin: 0; color: var(--muted); max-width: 32rem; }
 
@@ -213,12 +213,14 @@ img { max-width: 100%; height: auto; }
 @media (min-width: 960px) {
   .pulse-layout {
     grid-template-columns: 232px minmax(0, 1fr); column-gap: 2rem; align-items: start;
+    /* the filter column is tall: let the last row take the extra height, not the empty ones */
+    grid-template-rows: auto auto auto auto auto 1fr;
     grid-template-areas: "head head" "filters soon" "filters search" "filters chips" "filters feed" "filters pager";
   }
   .pulse-layout > .page-head { grid-area: head; }
   .pulse-layout > .closing-soon { grid-area: soon; min-width: 0; }
   .pulse-layout > .search-bar { grid-area: search; }
-  .pulse-layout > .filter-panel { grid-area: filters; position: sticky; top: calc(var(--header-h) + 1rem); }
+  .pulse-layout > .filter-panel { grid-area: filters; }
   .pulse-layout > .chips { grid-area: chips; }
   .pulse-layout > .feed { grid-area: feed; }
   .pulse-layout > .pager { grid-area: pager; }
@@ -226,6 +228,7 @@ img { max-width: 100%; height: auto; }
 @media (min-width: 1240px) {
   .pulse-layout.has-soon {
     grid-template-columns: 232px minmax(0, 1fr) 290px;
+    grid-template-rows: auto auto auto auto 1fr;
     grid-template-areas: "head head head" "filters search soon" "filters chips soon" "filters feed soon" "filters pager soon";
   }
   .has-soon > .closing-soon { position: sticky; top: calc(var(--header-h) + 1rem); }
@@ -310,7 +313,7 @@ img { max-width: 100%; height: auto; }
 .filter-toggle svg { color: var(--primary); }
 .filter-panel[open] > .filter-toggle { border-radius: var(--r-control) var(--r-control) 0 0; border-bottom-color: transparent; }
 .chevron {
-  margin-left: auto; width: .5em; height: .5em; margin-top: -.25em;
+  flex: none; margin: -.25em .3rem 0 auto; width: .5em; height: .5em;
   border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
   transform: rotate(45deg); transition: transform .18s ease-out; color: var(--muted);
 }
@@ -333,7 +336,7 @@ details[open] > summary > .chevron { transform: rotate(-135deg); margin-top: .2e
 .filter-group summary:hover { color: var(--primary); }
 .filter-group fieldset { border: 0; margin: 0; padding: 0 0 .7rem; display: grid; gap: .1rem; }
 .check {
-  display: flex; align-items: center; gap: .65rem; min-height: 40px; padding: 0 .4rem; margin: 0 -.4rem;
+  display: flex; align-items: center; gap: .65rem; min-height: 40px; padding: .35rem .4rem; margin: 0;
   border-radius: 8px; cursor: pointer; line-height: 1.25;
 }
 .check:hover { background: var(--bg); }
@@ -356,7 +359,7 @@ details[open] > summary > .chevron { transform: rotate(-135deg); margin-top: .2e
 .filter-actions .btn { flex: 1 1 auto; }
 
 @media (min-width: 960px) {
-  .filter-panel { margin: 0; max-height: calc(100vh - var(--header-h) - 2rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .filter-panel { margin: 0; }
   .filter-toggle { display: none; }
   .filter-body { background: none; border: 0; padding: 0; }
   .filter-title { display: block; font-size: 1.15rem; font-weight: 700; color: var(--navy); margin: .1rem 0 .3rem; }
@@ -619,4 +622,136 @@ a.action { text-decoration: none; }
 .card-meta .faculty {
   padding: .05rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 600;
   border: 1px solid var(--line); color: var(--text-soft);
+}
+
+/* ---------- language picker ---------- */
+.lang-menu summary { gap: .35rem; font-weight: 600; letter-spacing: .02em; }
+.lang-menu summary svg { opacity: .9; }
+.lang-list { min-width: 250px; }
+.lang-list button { display: flex; align-items: center; gap: .6rem; }
+.lang-list .lang-code {
+  min-width: 2rem; padding: .1rem .35rem; border-radius: 6px; text-align: center;
+  background: var(--bg-deep); color: var(--navy); font-size: .78rem; font-weight: 700;
+}
+.lang-list button[aria-current="true"] { font-weight: 600; }
+.lang-list button[aria-current="true"] .lang-code { background: var(--gold); color: var(--text); }
+.lang-list .lang-original { margin-top: .25rem; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; color: var(--muted); font-size: .9rem; }
+
+@media (max-width: 480px) {
+  .lang-menu summary { padding-left: .45rem; padding-right: .45rem; }
+  .lang-menu summary::after { display: none; }
+}
+.topnav > a, .topnav .btn-small, .menu summary { white-space: nowrap; }
+@media (max-width: 420px) {
+  .brand-section { display: none; }
+  .topnav { gap: .15rem; }
+}
+
+/* while new posts load after a filter change */
+.pulse-layout > .feed, .pulse-layout > .chips, .pulse-layout > .closing-soon, .pulse-layout > .pager { transition: opacity .15s ease-out; }
+.is-loading > .feed { opacity: .55; }
+
+/* ==========================================================================
+   Modern EUPeace look (after eupeace.eu): square corners, light grey page,
+   white header, a full-width blue band under it with the slanted 10° bar,
+   photo-led cards with blue titles.
+   ========================================================================== */
+:root {
+  --bg: #f6f6f6;
+  --bg-deep: #e6edf6;
+  --text: #1e2329;
+  --text-soft: #555656;
+  --line: #e2e4e7;
+  --line-strong: #c4c9cf;
+  --r-card: 0;
+  --r-ticket: 0;
+  --r-control: 2px;
+  --header-h: 64px;
+}
+body { overflow-x: clip; }
+:focus-visible { border-radius: 0; }
+
+/* white header, like eupeace.eu */
+.topbar { background: #fff; color: var(--eu-blue); border-bottom: 1px solid var(--line); }
+.topbar :focus-visible { outline-color: var(--eu-blue); }
+.brand, .brand:hover { color: var(--eu-blue); }
+.brand-mark { color: var(--eu-yellow); }
+.brand-section { color: var(--eu-blue-mid); }
+.brand-section::before { width: 3px; background: var(--eu-yellow); }
+.topnav > a:not(.btn), .menu summary { color: var(--eu-blue); border-radius: var(--r-control); }
+.topnav > a:not(.btn):hover, .menu summary:hover, .menu[open] summary { background: var(--bg-deep); color: var(--eu-blue); }
+.badge { border-color: #fff; color: var(--eu-blue); }
+.menu-list { border-radius: 0; box-shadow: 0 16px 40px rgba(0, 46, 92, .14); }
+.menu-list a, .menu-list button { border-radius: 0; }
+.lang-list .lang-code { border-radius: 0; }
+
+/* the blue band: title, intro and the Live/Archive switch */
+.page-head {
+  position: relative; isolation: isolate; color: #fff;
+  margin: -1.5rem 0 1.75rem; padding: 2.4rem 0 2rem;
+}
+.page-head::before {
+  content: ""; position: absolute; z-index: -2; inset: 0 calc(50% - 50vw);
+  background: var(--eu-blue);
+}
+/* the EUPeace 10° bar, cutting the band on the right */
+.page-head::after {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0;
+  right: calc(50% - 50vw); width: max(18vw, 9rem);
+  background: linear-gradient(90deg, var(--eu-yellow) 0 6px, var(--eu-blue-mid) 6px);
+  transform: skewX(-10deg); transform-origin: bottom left;
+}
+.page-title { color: #fff; font-weight: 700; font-size: clamp(2.6rem, 11vw, 4.5rem); letter-spacing: -.01em; }
+.page-intro { color: rgba(255, 255, 255, .86); font-size: 1.05rem; }
+.page-head .tabs { background: transparent; border-color: rgba(255, 255, 255, .5); border-radius: 0; padding: 0; }
+.page-head .tabs a { color: #fff; border-radius: 0; padding: .45rem 1.1rem; }
+.page-head .tabs a:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.page-head .tabs a.is-active { background: var(--eu-yellow); color: var(--navy); }
+@media (min-width: 960px) {
+  .page-head { padding: 3.2rem 0 2.6rem; }
+  .page-head::after { width: max(9rem, calc(50vw - 560px + 2rem)); }
+  .page-head .tabs { margin-right: 2.5rem; }
+}
+@media (max-width: 600px) {
+  .page-head::after { width: 3.2rem; }
+  .page-head { padding-right: 3rem; }
+}
+
+/* buttons, inputs, filters: square */
+.btn, .btn-small, .chip, .count-badge, .check-box, .filter-toggle, .tabs, .tabs a,
+input, select, textarea, .card-dates, .action, .status, .notice, .message, .form-card,
+.comment, .comment-form, .card-meta .level, .card-meta .faculty { border-radius: 0; }
+.check-box { border-radius: 2px; }
+.btn-small { font-weight: 700; }
+.search input { background: #fff; }
+
+/* cards */
+.feed { gap: 1rem; }
+.card { border-color: var(--line); transition: box-shadow .15s ease-out; }
+.card:hover { box-shadow: inset 0 -3px 0 var(--eu-blue); }
+.card-media { display: block; margin: -1.1rem -1.25rem 1rem; aspect-ratio: 16 / 8; overflow: hidden; background: var(--bg-deep); }
+.card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card-title { font-size: 1.35rem; }
+.card-title a, .card-title a:hover { color: var(--eu-blue); }
+.card-title a:hover { text-decoration-color: var(--eu-yellow); text-decoration-thickness: 3px; }
+.post-detail .card-title { color: var(--eu-blue); }
+.card-summary { color: var(--text-soft); }
+.card-dates { background: var(--bg-deep); }
+.card.is-expired .card-title a { color: var(--text-soft); }
+/* the kind of post, boxed like the tags on eupeace.eu */
+.type-label { padding: .05rem .5rem; border: 1px solid var(--accent); color: var(--accent); font-style: italic; font-weight: 600; }
+.type-label .type-dot { display: none; }
+.action:hover { background: var(--bg-deep); }
+
+/* closing soon: the date stub in the post's colour */
+.ticket { border-color: var(--line); }
+.ticket-stub { background: var(--accent); color: #fff; border-right: 0; }
+.ticket-stub * { color: #fff !important; }
+.ticket:hover { border-color: var(--eu-blue); }
+
+/* footer */
+.footer { border-top: 3px solid var(--eu-yellow); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .pulse-layout > * { transition: none; }
 }

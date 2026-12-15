@@ -20,6 +20,7 @@ import requests
 from django.conf import settings
 from django.utils import timezone
 from django.utils.module_loading import import_string
+from django.utils.translation import gettext as _
 
 from .models import BlockedWord, Comment
 
@@ -43,16 +44,16 @@ def check_comment(user, post, body, now=None):
     if last:
         wait = settings.PULSE_COMMENT_MIN_SECONDS - (now - last.created_at).total_seconds()
         if wait > 0:
-            return Verdict(REJECT, f"You're commenting very fast. Wait {int(wait) + 1} seconds and try again.")
+            return Verdict(REJECT, _("You're commenting very fast. Wait %(seconds)s seconds and try again.") % {"seconds": int(wait) + 1})
 
     same = Comment.objects.filter(
         author=user, post=post, created_at__gte=now - timedelta(days=1)
     ).values_list("body", flat=True)
     if _squash(body) in {_squash(b) for b in same}:
-        return Verdict(REJECT, "You already posted this comment.")
+        return Verdict(REJECT, _("You already posted this comment."))
 
     if len(LINK.findall(body)) > settings.PULSE_COMMENT_MAX_LINKS:
-        return Verdict(REJECT, f"A comment can have at most {settings.PULSE_COMMENT_MAX_LINKS} links.")
+        return Verdict(REJECT, _("A comment can have at most %(n)s links.") % {"n": settings.PULSE_COMMENT_MAX_LINKS})
 
     word = find_blocked_word(body)
     if word:

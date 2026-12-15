@@ -7,6 +7,7 @@ admin.site.index_title = "Pulse management"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("i18n/", include("django.conf.urls.i18n")),  # the language picker posts to i18n/setlang/
     path("accounts/", include("accounts.urls")),
     path("", include("pulse.urls")),
 ]

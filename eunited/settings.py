@@ -5,6 +5,7 @@ Development defaults: a local PostgreSQL database (see docker-compose.yml) and e
 printed to the console. For production, set the environment variables listed in README.md.
 """
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -37,6 +38,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -54,9 +56,11 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "pulse.context_processors.notifications",
+                "pulse.context_processors.posts_language",
             ],
         },
     },
@@ -87,7 +91,13 @@ LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "pulse:feed"
 LOGOUT_REDIRECT_URL = "pulse:feed"
 
+# The site speaks English, Croatian and Italian. The language comes from the picker in the
+# header (a cookie), otherwise from the browser's language. Texts are in locale/; posts are
+# translated when they are imported (see pulse/translation.py).
 LANGUAGE_CODE = "en"
+LANGUAGES = [("en", "English"), ("hr", "Hrvatski"), ("it", "Italiano")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
 TIME_ZONE = "Europe/Rome"
 USE_I18N = True
 USE_TZ = True
@@ -116,6 +126,13 @@ PULSE_REMINDER_DAYS = [3, 1]
 PULSE_PAGE_SIZE = 12
 # Most posts the importer takes from one source in one run.
 PULSE_IMPORT_LIMIT = 20
+
+# Posts are machine-translated into the other site languages when they are imported (and by
+# "python manage.py translate_posts"). With DEEPL_API_KEY set, DeepL translates; without it,
+# Google Translate's public endpoint does (fine for development). See pulse/translation.py.
+DEEPL_API_KEY = os.environ.get("DEEPL_API_KEY", "")
+# Tests never call a translation service.
+PULSE_AUTO_TRANSLATE = os.environ.get("PULSE_AUTO_TRANSLATE", "1") == "1" and "test" not in sys.argv[1:2]
 
 # --- Comments -------------------------------------------------------------------
 # Date of the current community rules (pulse/templates/pulse/rules.html). Change it whenever

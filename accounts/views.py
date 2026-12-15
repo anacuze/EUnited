@@ -4,6 +4,7 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
+from django.utils.translation import gettext as _
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.encoding import force_bytes, force_str
@@ -52,9 +53,9 @@ def activate(request, uidb64, token):
         user.is_active = True
         user.save()
         login(request, user)
-        messages.success(request, "Your account is confirmed. Welcome to EUnited!")
+        messages.success(request, _("Your account is confirmed. Welcome to EUnited!"))
         return redirect("pulse:feed")
-    messages.error(request, "This confirmation link is invalid or has expired.")
+    messages.error(request, _("This confirmation link is invalid or has expired."))
     return redirect("accounts:signup")
 
 
@@ -88,7 +89,7 @@ def delete_account(request):
                 recipient_list=[email],
                 fail_silently=True,
             )
-            messages.success(request, "Your account and your data have been deleted.")
+            messages.success(request, _("Your account and your data have been deleted."))
             return redirect("pulse:feed")
     else:
         form = DeleteAccountForm(user=user)

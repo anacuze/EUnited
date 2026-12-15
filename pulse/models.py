@@ -7,6 +7,7 @@ from django.db import models
 from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext, gettext_lazy as _
 
 from accounts.models import Club, Faculty, StudyField, University
 from accounts.reference_data import fields_for, matching_faculty
@@ -56,7 +57,7 @@ class Source(models.Model):
     def clean(self):
         errors = {}
         if self.faculty_id and self.university_id and self.faculty.university_id != self.university_id:
-            errors["faculty"] = "This faculty belongs to another university."
+            errors["faculty"] = _("This faculty belongs to another university.")
         for name in ("link_pattern", "skip_pattern"):
             try:
                 re.compile(getattr(self, name))
@@ -120,23 +121,23 @@ class PostQuerySet(models.QuerySet):
 
 class Post(models.Model):
     class Type(models.TextChoices):
-        MOBILITY = "mobility", "Mobility opportunity"
-        EVENT = "event", "Event"
-        SCIENTIFIC = "scientific", "Scientific event"
-        NEWS = "news", "News"
-        BLOG = "blog", "Blog post"
+        MOBILITY = "mobility", _("Mobility opportunity")
+        EVENT = "event", _("Event")
+        SCIENTIFIC = "scientific", _("Scientific event")
+        NEWS = "news", _("News")
+        BLOG = "blog", _("Blog post")
 
     class Audience(models.TextChoices):
-        ALL = "all", "Everyone"
-        BACHELOR = "bachelor", "Bachelor's students"
-        MASTER = "master", "Master's students"
+        ALL = "all", _("Everyone")
+        BACHELOR = "bachelor", _("Bachelor's students")
+        MASTER = "master", _("Master's students")
 
     class Status(models.TextChoices):
-        DRAFT = "draft", "Draft"
-        PENDING = "pending", "Waiting for approval"
-        PUBLISHED = "published", "Published"
-        REJECTED = "rejected", "Rejected"
-        ARCHIVED = "archived", "Archived"
+        DRAFT = "draft", _("Draft")
+        PENDING = "pending", _("Waiting for approval")
+        PUBLISHED = "published", _("Published")
+        REJECTED = "rejected", _("Rejected")
+        ARCHIVED = "archived", _("Archived")
 
     # Which date fields each type may use
     DEADLINE_TYPES = {Type.MOBILITY, Type.SCIENTIFIC}
@@ -152,6 +153,12 @@ class Post(models.Model):
     )
     language = models.CharField(
         max_length=10, default="en", help_text="Language code of the post, e.g. en, hr, it."
+    )
+    translations = models.JSONField(
+        default=dict, blank=True,
+        help_text="Machine translations of the title, summary and text, by language code: "
+        '{"hr": {"title": …, "summary": …, "body": …}}. Filled in automatically; '
+        "cleared when the text changes.",
     )
     audience = models.CharField(
         "for", max_length=10, choices=Audience.choices, default=Audience.ALL, blank=True,
@@ -250,19 +257,66 @@ class Post(models.Model):
     def clean(self):
         errors = {}
         if self.deadline and self.type not in self.DEADLINE_TYPES:
-            errors["deadline"] = "Only mobility opportunities and scientific events have a deadline."
+            errors["deadline"] = _("Only mobility opportunities and scientific events have a deadline.")
         if (self.event_start or self.event_end) and self.type not in self.EVENT_TYPES:
-            errors["event_start"] = "Only events and scientific events have event dates."
+            errors["event_start"] = _("Only events and scientific events have event dates.")
         if self.type == self.Type.MOBILITY and not self.deadline:
-            errors["deadline"] = "A mobility opportunity needs an application deadline."
+            errors["deadline"] = _("A mobility opportunity needs an application deadline.")
         if self.type in self.EVENT_TYPES and not self.event_start:
-            errors["event_start"] = "An event needs a start date and time."
+            errors["event_start"] = _("An event needs a start date and time.")
         if self.event_start and self.event_end and self.event_end < self.event_start:
-            errors["event_end"] = "The event cannot end before it starts."
+            errors["event_end"] = _("The event cannot end before it starts.")
         if self.faculty_id and self.university_id and self.faculty.university_id != self.university_id:
-            errors["faculty"] = "This faculty belongs to another university."
+            errors["faculty"] = _("This faculty belongs to another university.")
         if errors:
             raise ValidationError(errors)
+
+    # --- translations ------------------------------------------------------
+
+    @classmethod
+    def from_db(cls, db, field_names, values):
+        post = super().from_db(db, field_names, values)
+        post._loaded_text = post._text_snapshot()
+        return post
+
+    def _text_snapshot(self):
+        return tuple(getattr(self, f, None) for f in ("title", "summary", "body", "language"))
+
+    def save(self, *args, **kwargs):
+        # Changed text makes the stored translations wrong: drop them, they are made again
+        # by the next import run or "python manage.py translate_posts".
+        loaded = getattr(self, "_loaded_text", None)
+        update_fields = kwargs.get("update_fields")
+        if loaded is not None and loaded != self._text_snapshot() and self.translations:
+            self.translations = {}
+            if update_fields is not None:
+                kwargs["update_fields"] = set(update_fields) | {"translations"}
+        super().save(*args, **kwargs)
+        self._loaded_text = self._text_snapshot()
+
+    TRANSLATED_FIELDS = ("title", "summary", "body")
+
+    def text_in(self, field, lang):
+        """The title, summary or body in `lang`: the original, or its stored translation."""
+        original = getattr(self, field) or ""
+        if not lang or lang == self.language:
+            return original
+        translated = (self.translations or {}).get(lang, {}).get(field)
+        if not translated:
+            return original
+        from .translation import fix_terms  # also corrects translations stored before a fix
+        return fix_terms(translated, lang)
+
+    def is_translated_into(self, lang):
+        return bool(lang and lang != self.language and (self.translations or {}).get(lang, {}).get("title"))
+
+    @property
+    def language_name(self):
+        """The post's own language, named in the visitor's language (for "Translated from …")."""
+        from django.utils.translation import get_language
+        from accounts.reference_data import LANGUAGE_NAMES
+        names = LANGUAGE_NAMES.get(self.language, {})
+        return names.get((get_language() or "en")[:2]) or self.language
 
     def fill_fields(self):
         """Give a saved post its fields of study if it has none yet. Returns the fields set."""
@@ -395,31 +449,34 @@ class Notification(models.Model):
 
     @property
     def message(self):
-        what = "Deadline" if self.post.deadline else "Event"
+        from django.utils.translation import get_language
+        title = self.post.text_in("title", (get_language() or "en")[:2])
+        if self.post.deadline:
+            if self.days_before == 1:
+                return gettext("Deadline tomorrow: %(title)s") % {"title": title}
+            return gettext("Deadline in %(days)s days: %(title)s") % {"days": self.days_before, "title": title}
         if self.days_before == 1:
-            when = "tomorrow"
-        else:
-            when = f"in {self.days_before} days"
-        return f"{what} {when}: {self.post.title}"
+            return gettext("Event tomorrow: %(title)s") % {"title": title}
+        return gettext("Event in %(days)s days: %(title)s") % {"days": self.days_before, "title": title}
 
 
 class Comment(models.Model):
     """A student's comment under a post. Shown at once, unless the automatic check holds it."""
 
     class Status(models.TextChoices):
-        VISIBLE = "visible", "Visible"
-        HELD = "held", "Waiting for a moderator"
-        HIDDEN = "hidden", "Hidden by a moderator"
+        VISIBLE = "visible", _("Visible")
+        HELD = "held", _("Waiting for a moderator")
+        HIDDEN = "hidden", _("Hidden by a moderator")
 
     class RemovalReason(models.TextChoices):
         # Each reason matches a rule on the community rules page (anchor in RULE_ANCHORS).
-        DISRESPECT = "disrespect", "Insults, harassment or threats"
-        HATE = "hate", "Hate against a group of people"
-        OFF_TOPIC = "off_topic", "Off-topic"
-        SPAM = "spam", "Advertising or spam"
-        PRIVACY = "privacy", "Other people's personal details"
-        ILLEGAL = "illegal", "Illegal content"
-        OTHER = "other", "Other (see the moderator's note)"
+        DISRESPECT = "disrespect", _("Insults, harassment or threats")
+        HATE = "hate", _("Hate against a group of people")
+        OFF_TOPIC = "off_topic", _("Off-topic")
+        SPAM = "spam", _("Advertising or spam")
+        PRIVACY = "privacy", _("Other people's personal details")
+        ILLEGAL = "illegal", _("Illegal content")
+        OTHER = "other", _("Other (see the moderator's note)")
 
     RULE_ANCHORS = {
         "disrespect": "rule-respect", "hate": "rule-hate", "off_topic": "rule-topic",

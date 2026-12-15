@@ -7,10 +7,11 @@ from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import get_language, gettext as _, ngettext
 from django.views.decorators.http import require_POST
 
 from accounts.models import StudyField, University, country_flag
-from accounts.reference_data import COUNTRY_CHOICES
+from accounts.reference_data import COUNTRY_CHOICES, COUNTRY_NAMES_I18N, localized
 
 from . import services
 from .forms import ClubPostForm, CommentForm
@@ -69,7 +70,10 @@ def _apply_filters(request, queryset):
         queryset = queryset.filter(audience__in=active["level"] + [Post.Audience.ALL])
     if active["q"]:
         q = active["q"]
-        queryset = queryset.filter(Q(title__icontains=q) | Q(summary__icontains=q) | Q(body__icontains=q))
+        queryset = queryset.filter(
+            Q(title__icontains=q) | Q(summary__icontains=q) | Q(body__icontains=q)
+            | Q(translations__icontains=q)  # also finds a post by the words of its translation
+        )
     return queryset.distinct(), active
 
 
@@ -141,13 +145,13 @@ def _filter_groups(active):
     fields = _field_options(active["field"])
     tags = Tag.objects.filter(published | Q(slug__in=active["tag"])).distinct()
     groups = [
-        ("country", "Country", [(code, name, flag) for code, flag, name in _country_options(active["country"])]),
-        ("university", "University", [(u.short_name, u.short_name, u.flag) for u in universities]),
-        ("field", "Faculty", [(f.slug, f.name, "") for f in fields]),
-        ("type", "Type", [(value, label, "") for value, label in Post.Type.choices]),
-        ("level", "Level of study", [
-            (Post.Audience.BACHELOR, "Bachelor's", ""), (Post.Audience.MASTER, "Master's", "")]),
-        ("tag", "Tag", [(t.slug, f"#{t.name}", "") for t in tags]),
+        ("country", _("Country"), [(code, name, flag, None) for code, flag, name in _country_options(active["country"])]),
+        ("university", _("University"), [(u.short_name, u.display_name, u.flag, u) for u in universities]),
+        ("field", _("Faculty"), [(f.slug, f.display_name, "", None) for f in fields]),
+        ("type", _("Type"), [(value, str(label), "", None) for value, label in Post.Type.choices]),
+        ("level", _("Level of study"), [
+            (Post.Audience.BACHELOR, _("Bachelor's"), "", None), (Post.Audience.MASTER, _("Master's"), "", None)]),
+        ("tag", _("Tag"), [(t.slug, f"#{t.name}", "", None) for t in tags]),
     ]
     result = []
     for name, label, options in groups:
@@ -157,8 +161,8 @@ def _filter_groups(active):
         result.append({
             "name": name, "label": label, "selected": selected,
             "options": [
-                {"value": value, "label": text, "flag": flag, "checked": value in selected}
-                for value, text, flag in options
+                {"value": value, "label": text, "flag": flag, "uni": uni, "checked": value in selected}
+                for value, text, flag, uni in options
             ],
         })
     return [g for g in result if g["options"]]
@@ -179,6 +183,10 @@ def _chips(request, groups):
             chips.append({
                 "label": f'{option["flag"]} {option["label"]}'.strip(),
                 "group": group["label"],
+                "flag": option["flag"],
+                "uni": option["uni"],
+                # names of universities and tags stay as they are when the page is translated
+                "no_translate": group["name"] in ("university", "tag"),
                 "url": f"{request.path}?{query.urlencode()}" if query else request.path,
             })
     return chips
@@ -190,17 +198,32 @@ def _country_options(selected=()):
         University.objects.filter(posts__status=Post.Status.PUBLISHED)
         .exclude(country="").values_list("country", flat=True)
     ) | set(selected)
-    options = [(code, country_flag(code), COUNTRY_NAMES.get(code, code)) for code in codes]
+    lang = (get_language() or "en")[:2]
+    options = [
+        (code, country_flag(code), localized(COUNTRY_NAMES_I18N.get(code), lang, COUNTRY_NAMES.get(code, code)))
+        for code in codes
+    ]
     # Europe-wide (EUPeace) last, countries alphabetically before it
     return sorted(options, key=lambda o: (o[0] == "EU", o[2]))
 
 
 def _field_options(selected):
-    """Fields of study that have published posts (plus the selected ones), by name."""
-    has_posts = Q(posts__status=Post.Status.PUBLISHED)
-    if selected:
-        has_posts |= Q(slug__in=selected)
-    return StudyField.objects.filter(has_posts).distinct()
+    """Every field of study, sorted by its name in the visitor's language."""
+    return sorted(StudyField.objects.all(), key=lambda f: f.display_name.casefold())
+
+
+@require_POST
+def posts_language(request):
+    """The language picker's last option: show posts in their original language, or translated."""
+    next_url = request.POST.get("next", "/")
+    if not url_has_allowed_host_and_scheme(next_url, {request.get_host()}, request.is_secure()):
+        next_url = "/"
+    response = redirect(next_url)
+    if request.POST.get("original") == "1":
+        response.set_cookie("pulse_original", "1", max_age=settings.LANGUAGE_COOKIE_AGE, samesite="Lax")
+    else:
+        response.delete_cookie("pulse_original")
+    return response
 
 
 def feed(request):
@@ -275,14 +298,15 @@ def like(request, pk):
 def follow(request, pk):
     post = get_object_or_404(Post.objects.published(), pk=pk)
     if not post.can_follow:
-        messages.info(request, "This post has no upcoming date to remind you about.")
+        messages.info(request, _("This post has no upcoming date to remind you about."))
         return _back(request, post)
     now_following = services.toggle_follow(request.user, post)
+    title = post.text_in("title", (get_language() or "en")[:2])
     if now_following:
-        days = " and ".join(str(d) for d in settings.PULSE_REMINDER_DAYS)
-        messages.success(request, f"Bell on – we'll remind you {days} day(s) before: {post.title}")
+        days = " / ".join(str(d) for d in settings.PULSE_REMINDER_DAYS)
+        messages.success(request, _("Bell on – we'll remind you %(days)s days before: %(title)s") % {"days": days, "title": title})
     else:
-        messages.info(request, f"Bell off – no more reminders for: {post.title}")
+        messages.info(request, _("Bell off – no more reminders for: %(title)s") % {"title": title})
     return _back(request, post)
 
 
@@ -308,12 +332,12 @@ def notifications(request):
 def club_submissions(request):
     """A club account's own submitted posts with their status, and the submit form."""
     if not request.user.can_submit_posts:
-        return HttpResponseForbidden("Only members of a verified student club can submit posts.")
+        return HttpResponseForbidden(_("Only members of a verified student club can submit posts."))
     if request.method == "POST":
         form = ClubPostForm(request.POST, user=request.user)
         if form.is_valid():
             form.save()
-            messages.success(request, "Sent for approval. You'll see the status below.")
+            messages.success(request, _("Sent for approval. You'll see the status below."))
             return redirect("pulse:club_submissions")
     else:
         form = ClubPostForm(user=request.user)
@@ -333,7 +357,7 @@ def _to_comments(post):
 def comment_add(request, pk):
     post = get_object_or_404(_with_counts(Post.objects.published()), pk=pk)
     if not post.comments_open:
-        messages.error(request, "Comments are closed on this post.")
+        messages.error(request, _("Comments are closed on this post."))
         return _to_comments(post)
     form = CommentForm(request.POST, user=request.user)
     if form.is_valid():
@@ -347,7 +371,7 @@ def comment_add(request, pk):
             if comment.status == Comment.Status.HELD:
                 messages.info(
                     request,
-                    "Your comment will appear once a moderator has checked it. Only you can see it for now.",
+                    _("Your comment will appear once a moderator has checked it. Only you can see it for now."),
                 )
             return _to_comments(post)
     # Show the page again with the text the student wrote and what was wrong with it.
@@ -360,7 +384,7 @@ def comment_delete(request, pk):
     """Students delete their own comments. Moderators hide comments instead (comment_moderate)."""
     comment = get_object_or_404(Comment.objects.select_related("post"), pk=pk, author=request.user)
     comment.delete()
-    messages.info(request, "Your comment was deleted.")
+    messages.info(request, _("Your comment was deleted."))
     return _to_comments(comment.post)
 
 
@@ -371,9 +395,9 @@ def comment_report(request, pk):
         Comment.objects.select_related("post"), pk=pk, status=Comment.Status.VISIBLE
     )
     if comment.author_id == request.user.pk:
-        return HttpResponseForbidden("You can't report your own comment. You can delete it.")
+        return HttpResponseForbidden(_("You can't report your own comment. You can delete it."))
     services.report_comment(request.user, comment)
-    messages.success(request, "Thanks. A moderator will look at that comment.")
+    messages.success(request, _("Thanks. A moderator will look at that comment."))
     return _to_comments(comment.post)
 
 
@@ -382,13 +406,13 @@ def comment_report(request, pk):
 def comment_moderate(request, pk):
     """A moderator hides a comment, or approves one that was waiting."""
     if not request.user.has_perm("pulse.hide_comment"):
-        return HttpResponseForbidden("Only moderators can do this.")
+        return HttpResponseForbidden(_("Only moderators can do this."))
     comment = get_object_or_404(Comment.objects.select_related("post", "author"), pk=pk)
     if request.POST.get("action") == "approve":
         if not services.can_approve_comment(request.user, comment):
-            return HttpResponseForbidden("Only a superadmin can approve a comment written by a moderator.")
+            return HttpResponseForbidden(_("Only a superadmin can approve a comment written by a moderator."))
         services.set_comment_status(comment, Comment.Status.VISIBLE, request.user)
-        messages.success(request, "Comment approved. Everyone can see it now.")
+        messages.success(request, _("Comment approved. Everyone can see it now."))
     else:
         services.set_comment_status(
             comment, Comment.Status.HIDDEN, request.user,
@@ -396,8 +420,8 @@ def comment_moderate(request, pk):
         )
         messages.info(
             request,
-            f"Comment hidden ({comment.get_removal_reason_display()}). The author sees the reason. "
-            "You can restore it in the admin panel (Comments).",
+            _("Comment hidden (%(reason)s). The author sees the reason. "
+              "You can restore it in the admin panel (Comments).") % {"reason": comment.get_removal_reason_display()},
         )
     return _to_comments(comment.post)
 

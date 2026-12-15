@@ -39,6 +39,19 @@ class PublishPermissionMixin:
             messages.WARNING,
         )
 
+    @admin.action(description="Translate selected posts now (HR, IT, EN)", permissions=["change"])
+    def translate_now(self, request, queryset):
+        from .translation import TranslationError, translate_post
+        done, failed = 0, 0
+        for post in queryset:
+            try:
+                translate_post(post, force=True)
+                done += 1
+            except TranslationError:
+                failed += 1
+        self.message_user(request, f"{done} post(s) translated." + (f" {failed} failed: try again later." if failed else ""),
+                          messages.SUCCESS if not failed else messages.WARNING)
+
     @admin.action(description="Hide selected posts (move to archive)", permissions=["hide"])
     def hide(self, request, queryset):
         count = queryset.update(status=Post.Status.ARCHIVED)
@@ -53,8 +66,8 @@ class PostAdmin(PublishPermissionMixin, admin.ModelAdmin):
     list_select_related = ("university", "faculty", "club", "source", "author")
     search_fields = ("title", "summary", "body")
     autocomplete_fields = ("tags",)
-    readonly_fields = ("approved_by", "published_at", "created_at", "updated_at", "source")
-    actions = ["approve", "reject", "hide"]
+    readonly_fields = ("approved_by", "published_at", "created_at", "updated_at", "source", "translations")
+    actions = ["approve", "reject", "hide", "translate_now"]
     date_hierarchy = "created_at"
     fieldsets = (
         (None, {"fields": ("type", "audience", "title", "summary", "body", "image_url", "language", "tags")}),
@@ -65,6 +78,12 @@ class PostAdmin(PublishPermissionMixin, admin.ModelAdmin):
             "Scientific events: start required, deadline optional.",
         }),
         ("Publishing", {"fields": ("status", "rejection_reason", "approved_by", "published_at", "created_at", "updated_at")}),
+        ("Translations", {
+            "fields": ("translations",),
+            "classes": ("collapse",),
+            "description": "Made automatically. Changing the title, summary or text removes them; "
+            "they are made again by the next import, or with the action 'Translate selected posts now'.",
+        }),
     )
 
     @admin.display(description="Faculty", ordering="faculty__short_name")

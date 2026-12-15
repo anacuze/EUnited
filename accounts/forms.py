@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from django.contrib.auth import forms as auth_forms
 
 from .models import University, User, domain_of
@@ -19,13 +20,14 @@ class AdminUserChangeForm(auth_forms.UserChangeForm):
 class SignUpForm(forms.ModelForm):
     """Student sign-up. Only university email domains listed on a University are accepted."""
 
-    password1 = forms.CharField(label="Password", widget=forms.PasswordInput, min_length=8)
-    password2 = forms.CharField(label="Repeat password", widget=forms.PasswordInput)
+    password1 = forms.CharField(label=_("Password"), widget=forms.PasswordInput, min_length=8)
+    password2 = forms.CharField(label=_("Repeat password"), widget=forms.PasswordInput)
 
     class Meta:
         model = User
         fields = ("first_name", "last_name", "email")
-        help_texts = {"email": "Use your university email, e.g. name@sum.ba or name@unical.it."}
+        help_texts = {"email": _("Use your university email, e.g. name@sum.ba or name@unical.it.")}
+        labels = {"first_name": _("First name"), "last_name": _("Last name"), "email": _("University email")}
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -42,17 +44,18 @@ class SignUpForm(forms.ModelForm):
                 "@" + d for d in University.objects.exclude(email_domain="").values_list("email_domain", flat=True)
             )
             raise forms.ValidationError(
-                f"Please use your university email. Allowed domains: {allowed or 'none configured yet'}."
+                _("Please use your university email. Allowed domains: %(domains)s.")
+                % {"domains": allowed or _("none configured yet")}
             )
         if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError("An account with this email already exists.")
+            raise forms.ValidationError(_("An account with this email already exists."))
         self.university = university
         return email
 
     def clean(self):
         cleaned = super().clean()
         if cleaned.get("password1") and cleaned.get("password1") != cleaned.get("password2"):
-            self.add_error("password2", "The passwords don't match.")
+            self.add_error("password2", _("The passwords don't match."))
         return cleaned
 
     def save(self, commit=True):
@@ -67,12 +70,12 @@ class SignUpForm(forms.ModelForm):
 
 
 class LoginForm(auth_forms.AuthenticationForm):
-    username = forms.EmailField(label="University email", widget=forms.EmailInput(attrs={"autofocus": True}))
+    username = forms.EmailField(label=_("University email"), widget=forms.EmailInput(attrs={"autofocus": True}))
 
 
 class DeleteAccountForm(forms.Form):
     password = forms.CharField(
-        label="Your password", widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+        label=_("Your password"), widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
     )
 
     def __init__(self, *args, user=None, **kwargs):
@@ -82,5 +85,5 @@ class DeleteAccountForm(forms.Form):
     def clean_password(self):
         password = self.cleaned_data["password"]
         if not self.user.check_password(password):
-            raise forms.ValidationError("That's not your password.")
+            raise forms.ValidationError(_("That's not your password."))
         return password

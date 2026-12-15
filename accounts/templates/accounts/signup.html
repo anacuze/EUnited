@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Sign up · EUnited{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Sign up" %} · EUnited{% endblock %}
 {% block content %}
 <div class="auth">
-  <h1>Join EUnited</h1>
-  <p class="muted">You need a university email to like posts, ring the bell for reminders and join discussions. Reading the Pulse is open to everyone.</p>
+  <h1>{% translate "Join EUnited" %}</h1>
+  <p class="muted">{% translate "You need a university email to like posts, ring the bell for reminders and join discussions. Anyone can read the Pulse." %}</p>
   <form method="post" class="form-card">
     {% csrf_token %}
     {% for field in form %}
@@ -14,8 +15,8 @@
         {% for e in field.errors %}<small class="error">{{ e }}</small>{% endfor %}
       </div>
     {% endfor %}
-    <button type="submit" class="btn btn-block">Create account</button>
+    <button type="submit" class="btn btn-block">{% translate "Create account" %}</button>
   </form>
-  <p class="muted">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+  <p class="muted">{% translate "Already have an account?" %} <a href="{% url 'accounts:login' %}">{% translate "Log in" %}</a></p>
 </div>
 {% endblock %}

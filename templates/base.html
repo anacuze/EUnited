@@ -1,5 +1,5 @@
-{% load static %}<!doctype html>
-<html lang="en" class="no-js">
+{% load static i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" class="no-js">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,31 +14,56 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="{% url 'pulse:feed' %}" aria-label="EUnited Pulse, home">
+      <a class="brand" href="{% url 'pulse:feed' %}" aria-label="{% translate 'EUnited Pulse, home' %}">
         {# An arch, after the Old Bridge in Mostar #}
         <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M1 27V17.5L16 9l15 8.5V27h-4.6C26.4 17.8 21.8 12.4 16 12.4S5.6 17.8 5.6 27Z" fill="currentColor"/></svg>
         <span class="brand-name">EUnited</span>
         <span class="brand-section">Pulse</span>
       </a>
-      <nav class="topnav" aria-label="Account">
+      <nav class="topnav" aria-label="{% translate 'Account' %}">
+        {# Language of the whole site. Posts are shown in it too, when a translation exists. #}
+        {% get_current_language as LANG %}
+        <details class="menu lang-menu" data-lang-menu>
+          <summary aria-label="{% translate 'Language' %}">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span>{{ LANG|upper }}</span>
+          </summary>
+          <div class="menu-list lang-list">
+            <form method="post" action="{% url 'set_language' %}">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+              {% get_available_languages as LANGUAGES %}
+              {% for code, name in LANGUAGES %}
+                <button type="submit" name="language" value="{{ code }}"{% if code == LANG and not posts_original %} aria-current="true"{% endif %} lang="{{ code }}"><span class="lang-code">{{ code|upper }}</span> {{ name }}</button>
+              {% endfor %}
+            </form>
+            <form method="post" action="{% url 'pulse:posts_language' %}">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+              {% if posts_original %}
+                <button type="submit" name="original" value="" class="lang-original">{% translate "Translate posts into my language" %}</button>
+              {% else %}
+                <button type="submit" name="original" value="1" class="lang-original">{% translate "Show posts in their original language" %}</button>
+              {% endif %}
+            </form>
+          </div>
+        </details>
         {% if user.is_authenticated %}
-          <a class="bell-link" href="{% url 'pulse:notifications' %}" aria-label="Reminders{% if unread_notifications %}, {{ unread_notifications }} new{% endif %}">
+          <a class="bell-link" href="{% url 'pulse:notifications' %}" aria-label="{% translate 'Reminders' %}{% if unread_notifications %}, {% blocktranslate count n=unread_notifications %}{{ n }} new{% plural %}{{ n }} new{% endblocktranslate %}{% endif %}">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1Z" fill="currentColor"/></svg>
             {% if unread_notifications %}<span class="badge">{{ unread_notifications }}</span>{% endif %}
           </a>
           <details class="menu">
             <summary>{{ user.display_name }}</summary>
             <div class="menu-list">
-              <a href="{% url 'pulse:notifications' %}">My bells &amp; reminders</a>
-              {% if user.can_submit_posts %}<a href="{% url 'pulse:club_submissions' %}">Submit a post</a>{% endif %}
-              {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin panel</a>{% endif %}
-              <a href="{% url 'accounts:delete_account' %}">Delete my account</a>
-              <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+              <a href="{% url 'pulse:notifications' %}">{% translate "My bells &amp; reminders" %}</a>
+              {% if user.can_submit_posts %}<a href="{% url 'pulse:club_submissions' %}">{% translate "Submit a post" %}</a>{% endif %}
+              {% if user.is_staff %}<a href="{% url 'admin:index' %}">{% translate "Admin panel" %}</a>{% endif %}
+              <a href="{% url 'accounts:delete_account' %}">{% translate "Delete my account" %}</a>
+              <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">{% translate "Log out" %}</button></form>
             </div>
           </details>
         {% else %}
-          <a href="{% url 'accounts:login' %}">Log in</a>
-          <a class="btn btn-small" href="{% url 'accounts:signup' %}">Sign up</a>
+          <a href="{% url 'accounts:login' %}">{% translate "Log in" %}</a>
+          <a class="btn btn-small" href="{% url 'accounts:signup' %}">{% translate "Sign up" %}</a>
         {% endif %}
       </nav>
     </div>
@@ -54,8 +79,8 @@
   </main>
 
   <footer class="footer">
-    <p>EUnited is made for EUPeace students by the University of Mostar and the University of Calabria.</p>
-    <p><a href="{% url 'pulse:rules' %}">Community rules</a></p>
+    <p>{% translate "EUnited is made for EUPeace students by the University of Mostar and the University of Calabria." %}</p>
+    <p><a href="{% url 'pulse:rules' %}">{% translate "Community rules" %}</a></p>
   </footer>
 </body>
 </html>

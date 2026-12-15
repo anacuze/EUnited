@@ -18,6 +18,75 @@ UNIVERSITY_COUNTRIES = {
     "EUPeace": "EU",
 }
 
+# The full name of each university in the three languages of the language picker. When a
+# visitor picks a language, the short name (SUM, UNICAL) is replaced by this full name, so a
+# machine translator never turns "SUM" into a word.
+UNIVERSITY_NAMES = {
+    "SUM": {"en": "University of Mostar", "hr": "Sveučilište u Mostaru", "it": "Università di Mostar"},
+    "UNICAL": {"en": "University of Calabria", "hr": "Sveučilište u Calabriji", "it": "Università della Calabria"},
+    "EUPeace": {"en": "EUPeace", "hr": "EUPeace", "it": "EUPeace"},
+}
+
+# Croatian and Italian names of the fields of study (English names are in STUDY_FIELDS).
+STUDY_FIELD_NAMES = {
+    "agriculture-food": {"hr": "Poljoprivreda i prehrambena tehnologija", "it": "Agraria e tecnologie alimentari"},
+    "arts-design": {"hr": "Umjetnost i dizajn", "it": "Arte e design"},
+    "biology-biotechnology": {"hr": "Biologija i biotehnologija", "it": "Biologia e biotecnologie"},
+    "chemistry": {"hr": "Kemija", "it": "Chimica"},
+    "civil-engineering-architecture": {"hr": "Građevinarstvo i arhitektura", "it": "Ingegneria civile e architettura"},
+    "computer-electrical-engineering": {"hr": "Računarstvo i elektrotehnika", "it": "Ingegneria informatica ed elettronica"},
+    "economics-business": {"hr": "Ekonomija i poslovanje", "it": "Economia e gestione aziendale"},
+    "education": {"hr": "Odgoj i obrazovanje", "it": "Scienze della formazione"},
+    "environmental-science": {"hr": "Znanost o okolišu", "it": "Scienze ambientali"},
+    "health-sciences": {"hr": "Zdravstvene znanosti", "it": "Scienze della salute"},
+    "humanities-languages": {"hr": "Humanističke znanosti i jezici", "it": "Studi umanistici e lingue"},
+    "it-computer-science": {"hr": "Informatika", "it": "Informatica"},
+    "law": {"hr": "Pravo", "it": "Giurisprudenza"},
+    "mathematics-physics": {"hr": "Matematika i fizika", "it": "Matematica e fisica"},
+    "mechanical-industrial-engineering": {"hr": "Strojarstvo i industrijsko inženjerstvo", "it": "Ingegneria meccanica e gestionale"},
+    "medicine": {"hr": "Medicina", "it": "Medicina"},
+    "pharmacy": {"hr": "Farmacija", "it": "Farmacia"},
+    "social-political-sciences": {"hr": "Društvene i političke znanosti", "it": "Scienze politiche e sociali"},
+    "theology": {"hr": "Teologija", "it": "Teologia"},
+    "traffic-logistics": {"hr": "Promet i logistika", "it": "Trasporti e logistica"},
+}
+
+# Croatian and Italian country names (English names are in COUNTRY_CHOICES).
+COUNTRY_NAMES_I18N = {
+    "EU": {"hr": "EUPeace (cijela Europa)", "it": "EUPeace (tutta Europa)"},
+    "AL": {"hr": "Albanija", "it": "Albania"}, "AT": {"hr": "Austrija", "it": "Austria"},
+    "BA": {"hr": "Bosna i Hercegovina", "it": "Bosnia ed Erzegovina"}, "BE": {"hr": "Belgija", "it": "Belgio"},
+    "BG": {"hr": "Bugarska", "it": "Bulgaria"}, "CH": {"hr": "Švicarska", "it": "Svizzera"},
+    "CY": {"hr": "Cipar", "it": "Cipro"}, "CZ": {"hr": "Češka", "it": "Cechia"},
+    "DE": {"hr": "Njemačka", "it": "Germania"}, "DK": {"hr": "Danska", "it": "Danimarca"},
+    "EE": {"hr": "Estonija", "it": "Estonia"}, "ES": {"hr": "Španjolska", "it": "Spagna"},
+    "FI": {"hr": "Finska", "it": "Finlandia"}, "FR": {"hr": "Francuska", "it": "Francia"},
+    "GR": {"hr": "Grčka", "it": "Grecia"}, "HR": {"hr": "Hrvatska", "it": "Croazia"},
+    "HU": {"hr": "Mađarska", "it": "Ungheria"}, "IE": {"hr": "Irska", "it": "Irlanda"},
+    "IT": {"hr": "Italija", "it": "Italia"}, "LT": {"hr": "Litva", "it": "Lituania"},
+    "LU": {"hr": "Luksemburg", "it": "Lussemburgo"}, "LV": {"hr": "Latvija", "it": "Lettonia"},
+    "ME": {"hr": "Crna Gora", "it": "Montenegro"}, "MK": {"hr": "Sjeverna Makedonija", "it": "Macedonia del Nord"},
+    "MT": {"hr": "Malta", "it": "Malta"}, "NL": {"hr": "Nizozemska", "it": "Paesi Bassi"},
+    "NO": {"hr": "Norveška", "it": "Norvegia"}, "PL": {"hr": "Poljska", "it": "Polonia"},
+    "PT": {"hr": "Portugal", "it": "Portogallo"}, "RO": {"hr": "Rumunjska", "it": "Romania"},
+    "RS": {"hr": "Srbija", "it": "Serbia"}, "SE": {"hr": "Švedska", "it": "Svezia"},
+    "SI": {"hr": "Slovenija", "it": "Slovenia"}, "SK": {"hr": "Slovačka", "it": "Slovacchia"},
+    "TR": {"hr": "Turska", "it": "Turchia"}, "UA": {"hr": "Ukrajina", "it": "Ucraina"},
+}
+
+# Names of the posts' languages, in each language of the site.
+LANGUAGE_NAMES = {
+    "en": {"en": "English", "hr": "engleskog", "it": "inglese"},
+    "hr": {"en": "Croatian", "hr": "hrvatskog", "it": "croato"},
+    "it": {"en": "Italian", "hr": "talijanskog", "it": "italiano"},
+}
+
+
+def localized(names, lang, english):
+    """names[lang] when there is one, otherwise the English text."""
+    return (names or {}).get(lang) or english
+
+
 # Country codes students can filter by. Covers the EUPeace partners and the rest of Europe,
 # so adding a university later needs no code change.
 COUNTRY_CHOICES = [

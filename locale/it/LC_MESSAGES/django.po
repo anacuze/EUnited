@@ -1,0 +1,884 @@
+#
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%(n)s field needs fixing: look for the red text below."
+msgid_plural "%(n)s fields need fixing: look for the red text below."
+msgstr[0] "%(n)s campo da correggere: guarda il testo in rosso qui sotto."
+msgstr[1] "%(n)s campi da correggere: guarda il testo in rosso qui sotto."
+
+msgid "%(n)s new"
+msgid_plural "%(n)s new"
+msgstr[0] "%(n)s nuova"
+msgstr[1] "%(n)s nuove"
+
+msgid ""
+"<a href=\"%(login_url)s?next=%(next)s\">Log in</a> with your university "
+"account to comment."
+msgstr ""
+"<a href=\"%(login_url)s?next=%(next)s\">Accedi</a> con il tuo account "
+"universitario per commentare."
+
+msgid ""
+"A comment appears as soon as you post it. A few simple rules apply "
+"automatically: a short wait between two comments, at most %(max_links)s "
+"links, and no repeating the same comment."
+msgstr ""
+"Un commento appare appena lo pubblichi. Alcune semplici regole si applicano "
+"in automatico: una breve attesa tra due commenti, al massimo %(max_links)s "
+"link e nessun commento ripetuto."
+
+msgid "A comment can have at most %(n)s links."
+msgstr "Un commento può contenere al massimo %(n)s link."
+
+msgid ""
+"A comment that contains a word from our list of blocked words is held back "
+"until a moderator has read it. You still see it, marked as waiting."
+msgstr ""
+"Un commento che contiene una parola della nostra lista di parole vietate "
+"resta in attesa finché un moderatore non l'ha letto. Tu continui a vederlo, "
+"segnato come in attesa."
+
+msgid ""
+"A comment that contains a word from our list of blocked words, or that an "
+"automatic check flags as possibly abusive, is held back until a moderator "
+"has read it. You still see it, marked as waiting."
+msgstr ""
+"Un commento che contiene una parola della nostra lista di parole vietate, o "
+"che un controllo automatico segnala come possibilmente offensivo, resta in "
+"attesa finché un moderatore non l'ha letto. Tu continui a vederlo, segnato "
+"come in attesa."
+
+msgid "A mobility opportunity needs an application deadline."
+msgstr ""
+"Un'opportunità di mobilità deve avere una scadenza per la candidatura."
+
+msgid "Account"
+msgstr "Account"
+
+msgid "Active filters"
+msgstr "Filtri attivi"
+
+msgid "Add a comment as %(name)s"
+msgstr "Aggiungi un commento come %(name)s"
+
+msgid "Admin panel"
+msgstr "Pannello di amministrazione"
+
+msgid "Advertising or spam"
+msgstr "Pubblicità o spam"
+
+msgid "Already have an account?"
+msgstr "Hai già un account?"
+
+msgid "An account with this email already exists."
+msgstr "Esiste già un account con questa email."
+
+msgid "An event needs a start date and time."
+msgstr "Un evento deve avere data e ora di inizio."
+
+msgid ""
+"Anyone logged in can <strong>report</strong> a comment. Moderators read "
+"every report, and a comment reported by several students is taken down until"
+" a moderator has decided."
+msgstr ""
+"Chiunque abbia effettuato l'accesso può <strong>segnalare</strong> un "
+"commento. I moderatori leggono ogni segnalazione, e un commento segnalato da"
+" più studenti viene nascosto finché un moderatore non decide."
+
+msgid "Application or submission deadline (mobility, scientific events)."
+msgstr "Scadenza per candidature o invii (mobilità, eventi scientifici)."
+
+msgid "Approve"
+msgstr "Approva"
+
+msgid "Archive"
+msgstr "Archivio"
+
+msgid "Archived"
+msgstr "Archiviato"
+
+msgid "Bachelor's"
+msgstr "Triennale"
+
+msgid "Bachelor's students"
+msgstr "Studenti della triennale"
+
+msgid "Back to Pulse"
+msgstr "Torna a Pulse"
+
+msgid "Be kind and stay on topic."
+msgstr "Sii gentile e resta in tema."
+
+msgid "Be respectful."
+msgstr "Sii rispettoso."
+
+msgid "Bell off – no more reminders for: %(title)s"
+msgstr "Campanella disattivata – niente più promemoria per: %(title)s"
+
+msgid "Bell on – we'll remind you %(days)s days before: %(title)s"
+msgstr "Campanella attivata – ti ricorderemo %(days)s giorni prima: %(title)s"
+
+msgid "Blog post"
+msgstr "Articolo del blog"
+
+msgid "Check your inbox"
+msgstr "Controlla la tua email"
+
+msgid "Choose a reason"
+msgstr "Scegli un motivo"
+
+msgid "Choose a type"
+msgstr "Scegli un tipo"
+
+msgid "Clear all"
+msgstr "Cancella tutto"
+
+msgid "Clear filters"
+msgstr "Cancella filtri"
+
+msgid "Closing in the next 7 days"
+msgstr "In scadenza nei prossimi 7 giorni"
+
+msgid "Club"
+msgstr "Club"
+
+msgid "Comment approved. Everyone can see it now."
+msgstr "Commento approvato. Ora è visibile a tutti."
+
+msgid ""
+"Comment hidden (%(reason)s). The author sees the reason. You can restore it "
+"in the admin panel (Comments)."
+msgstr ""
+"Commento nascosto (%(reason)s). L'autore vede il motivo. Puoi ripristinarlo "
+"nel pannello di amministrazione (Comments)."
+
+msgid "Comment on the post. No advertising and no spam."
+msgstr "Commenta il post. Niente pubblicità né spam."
+
+msgid "Comments"
+msgstr "Commenti"
+
+msgid "Comments are closed on this post."
+msgstr "I commenti sono chiusi per questo post."
+
+msgid "Community rules"
+msgstr "Regole della community"
+
+msgid "Country"
+msgstr "Paese"
+
+msgid "Create account"
+msgstr "Crea account"
+
+msgid "Deadline"
+msgstr "Scadenza"
+
+msgid "Deadline in %(days)s day"
+msgid_plural "Deadline in %(days)s days"
+msgstr[0] "Scade tra %(days)s giorno"
+msgstr[1] "Scade tra %(days)s giorni"
+
+msgid "Deadline in %(days)s days: %(title)s"
+msgstr "Scade tra %(days)s giorni: %(title)s"
+
+msgid "Deadline today"
+msgstr "Scade oggi"
+
+msgid "Deadline tomorrow"
+msgstr "Scade domani"
+
+msgid "Deadline tomorrow: %(title)s"
+msgstr "Scade domani: %(title)s"
+
+msgid "Delete"
+msgstr "Elimina"
+
+msgid "Delete my account"
+msgstr "Elimina il mio account"
+
+msgid ""
+"Disagree with ideas, not with people. No insults, harassment or threats."
+msgstr "Critica le idee, non le persone. Niente insulti, molestie o minacce."
+
+msgid "Discuss"
+msgstr "Discuti"
+
+msgid "Discuss, %(n)s comment"
+msgid_plural "Discuss, %(n)s comments"
+msgstr[0] "Discuti, %(n)s commento"
+msgstr[1] "Discuti, %(n)s commenti"
+
+msgid ""
+"Don't share other people's personal details, photos or private messages."
+msgstr ""
+"Non condividere dati personali, foto o messaggi privati di altre persone."
+
+msgid "Draft"
+msgstr "Bozza"
+
+msgid ""
+"During development the email is printed in the terminal where the server "
+"runs."
+msgstr ""
+"Durante lo sviluppo l'email viene stampata nel terminale in cui gira il "
+"server."
+
+msgid "EUnited Pulse, home"
+msgstr "EUnited Pulse, home"
+
+msgid ""
+"EUnited is a place for students of the EUPeace universities. Everyone who "
+"comments has signed up with a university email address, and comments appear "
+"under your name."
+msgstr ""
+"EUnited è uno spazio per gli studenti delle università EUPeace. Chi commenta"
+" si è registrato con un indirizzo email universitario, e i commenti appaiono"
+" con il tuo nome."
+
+msgid ""
+"EUnited is made for EUPeace students by the University of Mostar and the "
+"University of Calabria."
+msgstr ""
+"EUnited è realizzato per gli studenti EUPeace dall'Università di Mostar e "
+"dall'Università della Calabria."
+
+msgid "Ends"
+msgstr "Termina"
+
+msgid "Event"
+msgstr "Evento"
+
+msgid "Event in %(days)s days: %(title)s"
+msgstr "Evento tra %(days)s giorni: %(title)s"
+
+msgid "Event tomorrow: %(title)s"
+msgstr "Evento domani: %(title)s"
+
+msgid "Every post is checked by an admin before it appears in the Pulse."
+msgstr ""
+"Ogni post viene controllato da un amministratore prima di apparire in Pulse."
+
+msgid "Everyone"
+msgstr "Tutti"
+
+msgid "Faculty"
+msgstr "Area di studio"
+
+msgid "Faculty (optional)"
+msgstr "Facoltà (facoltativo)"
+
+msgid "Fields of study (optional)"
+msgstr "Aree di studio (facoltativo)"
+
+msgid "Filter by"
+msgstr "Filtra per"
+
+msgid "Filters"
+msgstr "Filtri"
+
+msgid "First name"
+msgstr "Nome"
+
+msgid "For"
+msgstr "Per"
+
+msgid "Get reminders 3 days and 1 day before"
+msgstr "Promemoria 3 giorni e 1 giorno prima"
+
+msgid "Hate against a group of people"
+msgstr "Odio verso un gruppo di persone"
+
+msgid "Hidden by a moderator"
+msgstr "Nascosto da un moderatore"
+
+msgid "Hide"
+msgstr "Nascondi"
+
+msgid "Hide comment"
+msgstr "Nascondi commento"
+
+msgid "How comments are checked"
+msgstr "Come vengono controllati i commenti"
+
+msgid ""
+"I have read and accept the <a href=\"%(rules_url)s\" target=\"_blank\" "
+"rel=\"noopener\">community rules</a>"
+msgstr ""
+"Ho letto e accetto le <a href=\"%(rules_url)s\" target=\"_blank\" "
+"rel=\"noopener\">regole della community</a>"
+
+msgid "If you disagree"
+msgstr "Se non sei d'accordo"
+
+msgid "If you think this is a mistake, write to the EUnited team."
+msgstr "Se pensi che sia un errore, scrivi al team EUnited."
+
+msgid ""
+"If your comment was held back or hidden and you think that was a mistake, "
+"write to the EUnited team and a moderator will look at it again. You can "
+"delete your own comments at any time, and they are deleted with your "
+"account."
+msgstr ""
+"Se il tuo commento è stato trattenuto o nascosto e pensi che sia un errore, "
+"scrivi al team EUnited e un moderatore lo riesaminerà. Puoi eliminare i tuoi"
+" commenti in qualsiasi momento, e vengono eliminati insieme al tuo account."
+
+msgid "Illegal content"
+msgstr "Contenuto illegale"
+
+msgid "Image URL (optional)"
+msgstr "URL dell'immagine (facoltativo)"
+
+msgid "Imported from %(source)s"
+msgstr "Importato da %(source)s"
+
+msgid "Insults, harassment or threats"
+msgstr "Insulti, molestie o minacce"
+
+msgid "It may be waiting for approval or it was removed."
+msgstr "Potrebbe essere in attesa di approvazione o essere stato rimosso."
+
+msgid "Join EUnited"
+msgstr "Unisciti a EUnited"
+
+msgid "Keep my account"
+msgstr "Mantieni il mio account"
+
+msgid "Language"
+msgstr "Lingua"
+
+msgid "Language code of the post, e.g. en, hr, it."
+msgstr "Codice della lingua del post, ad es. en, hr, it."
+
+msgid "Language of the post"
+msgstr "Lingua del post"
+
+msgid "Last name"
+msgstr "Cognome"
+
+msgid "Last updated %(date)s."
+msgstr "Ultimo aggiornamento: %(date)s."
+
+msgid "Leave empty for news about the whole university."
+msgstr "Lascia vuoto per notizie che riguardano tutta l'università."
+
+msgid "Level of study"
+msgstr "Livello di studio"
+
+msgid "Like, %(n)s so far"
+msgstr "Mi piace, finora %(n)s"
+
+msgid "Link (optional)"
+msgstr "Link (facoltativo)"
+
+msgctxt "posts that are still current"
+msgid "Live"
+msgstr "In corso"
+
+msgid "Live or archive"
+msgstr "In corso o archivio"
+
+msgid "Log in"
+msgstr "Accedi"
+
+msgid "Log out"
+msgstr "Esci"
+
+msgid "Master's"
+msgstr "Magistrale"
+
+msgid "Master's students"
+msgstr "Studenti della magistrale"
+
+msgid "Mobility calls, events and news from SUM, UNICAL and EUPeace."
+msgstr ""
+"Bandi di mobilità, eventi e notizie dall'Università di Mostar, dall'UNICAL e"
+" da EUPeace."
+
+msgid "Mobility opportunity"
+msgstr "Opportunità di mobilità"
+
+msgid ""
+"Moderators can hide a comment that breaks these rules. A person, not a "
+"program, makes that decision."
+msgstr ""
+"I moderatori possono nascondere un commento che viola queste regole. Questa "
+"decisione la prende una persona, non un programma."
+
+msgid "My bells &amp; reminders"
+msgstr "Le mie campanelle e i promemoria"
+
+msgid "Newer posts"
+msgstr "Post più recenti"
+
+msgid "News"
+msgstr "Notizia"
+
+msgid "No account?"
+msgstr "Non hai un account?"
+
+msgid "No comments yet. Start the discussion."
+msgstr "Ancora nessun commento. Inizia la discussione."
+
+msgid "No comments."
+msgstr "Nessun commento."
+
+msgid "No hate."
+msgstr "Niente odio."
+
+msgid "No posts match these filters."
+msgstr "Nessun post corrisponde a questi filtri."
+
+msgid "No posts yet. Check back soon!"
+msgstr "Ancora nessun post. Torna presto!"
+
+msgid ""
+"No reminders yet. Tap <strong>Remind me</strong> on a post and we'll notify "
+"you 3 days and 1 day before its deadline."
+msgstr ""
+"Ancora nessun promemoria. Tocca <strong>Ricordamelo</strong> su un post e ti"
+" avviseremo 3 giorni e 1 giorno prima della scadenza."
+
+msgid "Not sent yet."
+msgstr "Non ancora inviato."
+
+msgid "Note for the author (optional)"
+msgstr "Nota per l'autore (facoltativa)"
+
+msgid "Nothing illegal."
+msgstr "Niente di illegale."
+
+msgid "Nothing in the archive yet."
+msgstr "Ancora niente nell'archivio."
+
+msgid "Nothing submitted yet."
+msgstr "Ancora niente inviato."
+
+msgid ""
+"Nothing that attacks people for their nationality, ethnicity, religion, "
+"gender, sexual orientation or disability."
+msgstr ""
+"Niente che attacchi le persone per nazionalità, etnia, religione, genere, "
+"orientamento sessuale o disabilità."
+
+msgid "Notifications"
+msgstr "Notifiche"
+
+msgid "Off-topic"
+msgstr "Fuori tema"
+
+msgid "Older posts"
+msgstr "Post meno recenti"
+
+msgid "One or two sentences shown on the card."
+msgstr "Una o due frasi mostrate sulla scheda."
+
+msgid "Only a superadmin can approve a comment written by a moderator."
+msgstr ""
+"Solo un superadmin può approvare un commento scritto da un moderatore."
+
+msgid "Only events and scientific events have event dates."
+msgstr "Solo gli eventi e gli eventi scientifici hanno date dell'evento."
+
+msgid "Only members of a verified student club can submit posts."
+msgstr "Solo i membri di un club studentesco verificato possono inviare post."
+
+msgid "Only mobility opportunities and scientific events have a deadline."
+msgstr ""
+"Solo le opportunità di mobilità e gli eventi scientifici hanno una scadenza."
+
+msgid "Only moderators can do this."
+msgstr "Solo i moderatori possono farlo."
+
+msgid "Only you and the admins can see this post."
+msgstr "Questo post è visibile solo a te e agli amministratori."
+
+msgid "Only you can see this comment."
+msgstr "Solo tu puoi vedere questo commento."
+
+msgid "Open original page"
+msgstr "Apri la pagina originale"
+
+msgid "Other (see the moderator's note)"
+msgstr "Altro (vedi la nota del moderatore)"
+
+msgid "Other people's personal details"
+msgstr "Dati personali di altre persone"
+
+msgid "Page %(n)s of %(total)s"
+msgstr "Pagina %(n)s di %(total)s"
+
+msgid "Pages"
+msgstr "Pagine"
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Place or online link."
+msgstr "Luogo o link online."
+
+msgid "Please accept the community rules to comment."
+msgstr "Accetta le regole della community per commentare."
+
+msgid "Please use your university email. Allowed domains: %(domains)s."
+msgstr "Usa la tua email universitaria. Domini consentiti: %(domains)s."
+
+msgid "Post comment"
+msgstr "Pubblica commento"
+
+msgid "Post not found"
+msgstr "Post non trovato"
+
+msgid "Posted by %(club)s"
+msgstr "Pubblicato da %(club)s"
+
+msgid "Posts"
+msgstr "Post"
+
+msgid "Posts whose deadline or event date has passed."
+msgstr "Post la cui scadenza o data dell'evento è passata."
+
+msgid "Posts you follow"
+msgstr "Post che segui"
+
+msgid "Published"
+msgstr "Pubblicato"
+
+msgid "Reason (the author sees it)"
+msgstr "Motivo (l'autore lo vede)"
+
+msgid "Rejected"
+msgstr "Rifiutato"
+
+msgid "Remind me"
+msgstr "Ricordamelo"
+
+msgid "Reminders"
+msgstr "Promemoria"
+
+msgid "Reminding"
+msgstr "Promemoria attivo"
+
+msgid "Remove filter %(group)s: %(label)s"
+msgstr "Rimuovi filtro %(group)s: %(label)s"
+
+msgid "Removed by a moderator: %(reason)s."
+msgstr "Rimosso da un moderatore: %(reason)s."
+
+msgid "Repeat password"
+msgstr "Ripeti la password"
+
+msgid "Report"
+msgstr "Segnala"
+
+msgid "Reported"
+msgstr "Segnalato"
+
+msgid "Respect privacy."
+msgstr "Rispetta la privacy."
+
+msgid "Results for “%(q)s”"
+msgstr "Risultati per «%(q)s»"
+
+msgid "Scientific event"
+msgstr "Evento scientifico"
+
+msgid "Search posts"
+msgstr "Cerca nei post"
+
+msgid "See the rule"
+msgstr "Vedi la regola"
+
+msgid "Send for approval"
+msgstr "Invia per l'approvazione"
+
+msgid "Sent for approval. You'll see the status below."
+msgstr "Inviato per l'approvazione. Vedrai lo stato qui sotto."
+
+msgid "Show posts in their original language"
+msgstr "Mostra i post nella lingua originale"
+
+msgid "Show results"
+msgstr "Mostra risultati"
+
+msgid "Sign up"
+msgstr "Registrati"
+
+msgid "Sign up with your university email"
+msgstr "Registrati con la tua email universitaria"
+
+msgid ""
+"Staff accounts can't delete themselves, so the record of what was done in "
+"the admin panel can't be wiped with a stolen password."
+msgstr ""
+"Gli account dello staff non possono eliminarsi da soli, così la traccia di "
+"ciò che è stato fatto nel pannello di amministrazione non può essere "
+"cancellata con una password rubata."
+
+msgid "Starts"
+msgstr "Inizia"
+
+msgid "Starts in %(days)s day"
+msgid_plural "Starts in %(days)s days"
+msgstr[0] "Inizia tra %(days)s giorno"
+msgstr[1] "Inizia tra %(days)s giorni"
+
+msgid "Starts today"
+msgstr "Inizia oggi"
+
+msgid "Starts tomorrow"
+msgstr "Inizia domani"
+
+msgid "Status:"
+msgstr "Stato:"
+
+msgid "Stay on topic."
+msgstr "Resta in tema."
+
+msgid ""
+"Students find the post under these in the Faculty filter. Leave empty and "
+"we'll pick them from the text or the faculty."
+msgstr ""
+"Gli studenti trovano il post sotto queste aree nel filtro Area di studio. "
+"Lascia vuoto e le sceglieremo dal testo o dalla facoltà."
+
+msgid "Submit a post"
+msgstr "Invia un post"
+
+msgid "Summary"
+msgstr "Riassunto"
+
+msgid "Tag"
+msgstr "Tag"
+
+msgid "Tags"
+msgstr "Tag"
+
+msgid "Tell the moderators this comment breaks the rules"
+msgstr "Segnala ai moderatori che questo commento viola le regole"
+
+msgid "Text"
+msgstr "Testo"
+
+msgid "Thanks. A moderator will look at that comment."
+msgstr "Grazie. Un moderatore esaminerà quel commento."
+
+msgid "That's not your password."
+msgstr "Questa non è la tua password."
+
+msgid ""
+"The automatic check is done by an outside service (OpenAI's Moderation API),"
+" which receives the text of the comment but not your name or email address."
+msgstr ""
+"Il controllo automatico è svolto da un servizio esterno (OpenAI Moderation "
+"API), che riceve il testo del commento ma non il tuo nome né il tuo "
+"indirizzo email."
+
+msgid ""
+"The community rules changed. Please read them again before your next "
+"comment."
+msgstr ""
+"Le regole della community sono cambiate. Rileggile prima del tuo prossimo "
+"commento."
+
+msgid "The event cannot end before it starts."
+msgstr "L'evento non può terminare prima di iniziare."
+
+msgid "The passwords don't match."
+msgstr "Le password non coincidono."
+
+msgid "This confirmation link is invalid or has expired."
+msgstr "Questo link di conferma non è valido o è scaduto."
+
+msgid "This deletes your account for good. It can't be undone."
+msgstr "Questo elimina definitivamente il tuo account. Non si può annullare."
+
+msgid "This faculty belongs to another university."
+msgstr "Questa facoltà appartiene a un'altra università."
+
+msgid "This post has no upcoming date to remind you about."
+msgstr "Questo post non ha una data imminente da ricordarti."
+
+msgid "This post is in the archive – its date has passed."
+msgstr "Questo post è nell'archivio – la sua data è passata."
+
+msgid "This post is in the archive, so comments are closed."
+msgstr "Questo post è nell'archivio, quindi i commenti sono chiusi."
+
+msgid "Title"
+msgstr "Titolo"
+
+msgid "Translate posts into my language"
+msgstr "Traduci i post nella mia lingua"
+
+msgid "Translated automatically from %(language)s."
+msgstr "Tradotto automaticamente da: %(language)s."
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "University"
+msgstr "Università"
+
+msgid "University email"
+msgstr "Email universitaria"
+
+msgid "Use your university email, e.g. name@sum.ba or name@unical.it."
+msgstr "Usa la tua email universitaria, ad es. nome@sum.ba o nome@unical.it."
+
+msgid "Visible"
+msgstr "Visibile"
+
+msgid "Waiting for a moderator"
+msgstr "In attesa di un moderatore"
+
+msgid "Waiting for a moderator. Only you can see this comment for now."
+msgstr ""
+"In attesa di un moderatore. Per ora solo tu puoi vedere questo commento."
+
+msgid "Waiting for a superadmin"
+msgstr "In attesa di un superadmin"
+
+msgid "Waiting for approval"
+msgstr "In attesa di approvazione"
+
+msgid ""
+"We sent a confirmation link to <strong>%(email)s</strong>. Open it to "
+"activate your account."
+msgstr ""
+"Abbiamo inviato un link di conferma a <strong>%(email)s</strong>. Aprilo per"
+" attivare il tuo account."
+
+msgid "What is deleted"
+msgstr "Cosa viene eliminato"
+
+msgid "What stays"
+msgstr "Cosa resta"
+
+msgid "What we ask"
+msgstr "Cosa chiediamo"
+
+msgid "When"
+msgstr "Quando"
+
+msgid ""
+"When a moderator removes a comment, they choose one of these reasons. The "
+"author keeps seeing the comment, marked as removed, with the reason and "
+"sometimes a short note."
+msgstr ""
+"Quando un moderatore rimuove un commento, sceglie uno di questi motivi. "
+"L'autore continua a vedere il commento, segnato come rimosso, con il motivo "
+"e a volte una breve nota."
+
+msgid "Where"
+msgstr "Dove"
+
+msgid ""
+"Who the post is meant for. Students filtering by level also see posts for "
+"everyone."
+msgstr ""
+"A chi è destinato il post. Gli studenti che filtrano per livello vedono "
+"anche i post per tutti."
+
+msgid "Whole university"
+msgstr "Tutta l'università"
+
+msgid "Why a comment can be removed"
+msgstr "Perché un commento può essere rimosso"
+
+msgid "Write a comment"
+msgstr "Scrivi un commento"
+
+msgid "Written by a moderator, so only a superadmin can approve it."
+msgstr "Scritto da un moderatore, quindi solo un superadmin può approvarlo."
+
+msgid "Wrong email or password, or the account isn't confirmed yet."
+msgstr "Email o password errata, oppure l'account non è ancora confermato."
+
+msgid ""
+"You accept them before your first comment, and again whenever they change."
+msgstr ""
+"Le accetti prima del tuo primo commento, e di nuovo ogni volta che cambiano."
+
+msgid "You accepted these rules on %(date)s."
+msgstr "Hai accettato queste regole il %(date)s."
+
+msgid "You already posted this comment."
+msgstr "Hai già pubblicato questo commento."
+
+msgid ""
+"You are an editor, moderator or superadmin. To delete this account, ask a "
+"superadmin: they can delete it in the admin panel."
+msgstr ""
+"Sei un editor, moderatore o superadmin. Per eliminare questo account chiedi "
+"a un superadmin: può eliminarlo nel pannello di amministrazione."
+
+msgid "You can't report your own comment. You can delete it."
+msgstr "Non puoi segnalare il tuo commento. Puoi eliminarlo."
+
+msgid ""
+"You need a university email to like posts, ring the bell for reminders and "
+"join discussions. Anyone can read the Pulse."
+msgstr ""
+"Ti serve un'email universitaria per mettere mi piace, attivare la campanella"
+" dei promemoria e partecipare alle discussioni. Pulse lo può leggere "
+"chiunque."
+
+msgid "You're commenting very fast. Wait %(seconds)s seconds and try again."
+msgstr ""
+"Stai commentando troppo velocemente. Aspetta %(seconds)s secondi e riprova."
+
+msgid "You're not following any posts."
+msgstr "Non segui nessun post."
+
+msgid "Your account and your data have been deleted."
+msgstr "Il tuo account e i tuoi dati sono stati eliminati."
+
+msgid "Your account is confirmed. Welcome to EUnited!"
+msgstr "Il tuo account è confermato. Benvenuto/a in EUnited!"
+
+msgid "Your comment"
+msgstr "Il tuo commento"
+
+msgid "Your comment was deleted."
+msgstr "Il tuo commento è stato eliminato."
+
+msgid ""
+"Your comment will appear once a moderator has checked it. Only you can see "
+"it for now."
+msgstr ""
+"Il tuo commento apparirà dopo il controllo di un moderatore. Per ora lo vedi"
+" solo tu."
+
+msgid "Your password"
+msgstr "La tua password"
+
+msgid "Your submissions"
+msgstr "I tuoi invii"
+
+msgid "no reason given"
+msgstr "nessun motivo indicato"
+
+msgid "none configured yet"
+msgstr "nessuno configurato"
+
+msgid "posts you sent for a student club stay on the Pulse, without your name"
+msgstr ""
+"i post che hai inviato per un club studentesco restano su Pulse, senza il "
+"tuo nome"
+
+msgid "selected"
+msgstr "selezionati"
+
+msgid "your comments (%(n)s) and the comments you reported"
+msgstr "i tuoi commenti (%(n)s) e i commenti che hai segnalato"
+
+msgid "your likes (%(likes)s) and your reminders (%(reminders)s)"
+msgstr "i tuoi mi piace (%(likes)s) e i tuoi promemoria (%(reminders)s)"
+
+msgid "your name, email address and password"
+msgstr "il tuo nome, indirizzo email e password"

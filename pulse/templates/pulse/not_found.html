@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% load i18n pulse_tags %}
 {% block content %}
-<h1>Post not found</h1>
-<p class="muted">It may be waiting for approval or it was removed.</p>
-<p><a class="btn" href="{% url 'pulse:feed' %}">Back to Pulse</a></p>
+<h1>{% translate "Post not found" %}</h1>
+<p class="muted">{% translate "It may be waiting for approval or it was removed." %}</p>
+<p><a class="btn" href="{% url 'pulse:feed' %}">{% translate "Back to Pulse" %}</a></p>
 {% endblock %}

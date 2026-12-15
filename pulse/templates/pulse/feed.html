@@ -1,21 +1,22 @@
 {% extends "base.html" %}
+{% load i18n pulse_tags %}
 {% block title %}{{ title }} · EUnited{% endblock %}
 {% block main_class %}container-wide{% endblock %}
 {% block content %}
 <div class="pulse-layout{% if closing_soon %} has-soon{% endif %}">
 
   <header class="page-head">
-    <h1 class="page-title">{{ title }}</h1>
-    <p class="page-intro">{% if is_archive %}Posts whose deadline or event date has passed.{% else %}Mobility calls, events and news from SUM, UNICAL and EUPeace.{% endif %}</p>
-    <nav class="tabs" aria-label="Live or archive">
-      <a href="{% url 'pulse:feed' %}"{% if not is_archive %} class="is-active" aria-current="page"{% endif %}>Live</a>
-      <a href="{% url 'pulse:archive' %}"{% if is_archive %} class="is-active" aria-current="page"{% endif %}>Archive</a>
+    <h1 class="page-title">{% if is_archive %}{% translate "Archive" %}{% else %}Pulse{% endif %}</h1>
+    <p class="page-intro">{% if is_archive %}{% translate "Posts whose deadline or event date has passed." %}{% else %}{% translate "Mobility calls, events and news from SUM, UNICAL and EUPeace." %}{% endif %}</p>
+    <nav class="tabs" aria-label="{% translate 'Live or archive' %}">
+      <a href="{% url 'pulse:feed' %}"{% if not is_archive %} class="is-active" aria-current="page"{% endif %}>{% translate "Live" context "posts that are still current" %}</a>
+      <a href="{% url 'pulse:archive' %}"{% if is_archive %} class="is-active" aria-current="page"{% endif %}>{% translate "Archive" %}</a>
     </nav>
   </header>
 
   {% if closing_soon %}
   <section class="closing-soon" aria-labelledby="closing-soon-title">
-    <h2 id="closing-soon-title">Closing in the next 7 days</h2>
+    <h2 id="closing-soon-title">{% translate "Closing in the next 7 days" %}</h2>
     <div class="tickets">
       {% for post in closing_soon %}
         <a class="ticket type-{{ post.type }}" href="{{ post.get_absolute_url }}">
@@ -24,9 +25,9 @@
             <span class="ticket-month">{{ post.key_date|date:"D" }}<br>{{ post.key_date|date:"M" }}</span>
           </span>
           <span class="ticket-body">
-            <span class="ticket-when{% if post.days_left <= 1 %} is-urgent{% endif %}">{% if post.deadline %}Deadline{% else %}Starts{% endif %} {% if post.days_left == 0 %}today{% elif post.days_left == 1 %}tomorrow{% else %}in {{ post.days_left }} days{% endif %}</span>
-            <span class="ticket-title">{{ post.title }}</span>
-            <span class="ticket-meta"><span class="type-dot" aria-hidden="true"></span>{{ post.get_type_display }}<span class="uni">{% if post.university.flag %}<span class="flag" aria-hidden="true">{{ post.university.flag }}</span> {% endif %}{{ post.university.short_name }}</span></span>
+            <span class="ticket-when{% if post.days_left <= 1 %} is-urgent{% endif %}">{% if post.deadline %}{% if post.days_left == 0 %}{% translate "Deadline today" %}{% elif post.days_left == 1 %}{% translate "Deadline tomorrow" %}{% else %}{% blocktranslate count days=post.days_left %}Deadline in {{ days }} day{% plural %}Deadline in {{ days }} days{% endblocktranslate %}{% endif %}{% else %}{% if post.days_left == 0 %}{% translate "Starts today" %}{% elif post.days_left == 1 %}{% translate "Starts tomorrow" %}{% else %}{% blocktranslate count days=post.days_left %}Starts in {{ days }} day{% plural %}Starts in {{ days }} days{% endblocktranslate %}{% endif %}{% endif %}</span>
+            <span class="ticket-title">{% post_text post "title" %}</span>
+            <span class="ticket-meta"><span class="type-dot" aria-hidden="true"></span>{{ post.get_type_display }}<span class="uni" title="{{ post.university.display_name }}">{% if post.university.flag %}<span class="flag" aria-hidden="true">{{ post.university.flag }}</span> {% endif %}{{ post.university.short_name }}</span></span>
           </span>
         </a>
       {% endfor %}
@@ -36,9 +37,9 @@
 
   <form class="search-bar" method="get" role="search" id="pulse-filters" action="{{ request.path }}">
     <label class="search">
-      <span class="visually-hidden">Search posts</span>
+      <span class="visually-hidden">{% translate "Search posts" %}</span>
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <input type="search" name="q" value="{{ active.q }}" placeholder="Search posts">
+      <input type="search" name="q" value="{{ active.q }}" placeholder="{% translate 'Search posts' %}">
     </label>
     {% if active.faculty %}<input type="hidden" name="faculty" value="{{ active.faculty.0 }}">{% endif %}
   </form>
@@ -47,14 +48,14 @@
   <details class="filter-panel" open data-filter-panel>
     <summary class="filter-toggle">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <span>Filters</span>
-      {% if selected_count %}<span class="count-badge">{{ selected_count }}<span class="visually-hidden"> selected</span></span>{% endif %}
+      <span>{% translate "Filters" %}</span>
+      {% if selected_count %}<span class="count-badge">{{ selected_count }}<span class="visually-hidden"> {% translate "selected" %}</span></span>{% endif %}
       <span class="chevron" aria-hidden="true"></span>
     </summary>
     <div class="filter-body">
-      <h2 class="filter-title">Filter by</h2>
+      <h2 class="filter-title">{% translate "Filter by" %}</h2>
       {% for group in filter_groups %}
-        <details class="filter-group" open data-has-selection="{% if group.selected %}1{% endif %}">
+        <details class="filter-group" open data-group="{{ group.name }}" data-has-selection="{% if group.selected %}1{% endif %}">
           <summary>
             <span>{{ group.label }}</span>
             {% if group.selected %}<span class="count-badge">{{ group.selected|length }}</span>{% endif %}
@@ -73,38 +74,38 @@
         </details>
       {% endfor %}
       <div class="filter-actions">
-        <button type="submit" form="pulse-filters" class="btn filter-apply">Show results</button>
-        {% if has_filters %}<a class="btn btn-ghost" href="{{ request.path }}">Clear all</a>{% endif %}
+        <button type="submit" form="pulse-filters" class="btn filter-apply">{% translate "Show results" %}</button>
+        {% if has_filters %}<a class="btn btn-ghost" href="{{ request.path }}">{% translate "Clear all" %}</a>{% endif %}
       </div>
     </div>
   </details>
 
   {% if chips or active.q %}
-  <div class="chips" aria-label="Active filters">
-    {% if active.q %}<span class="chip-note">Results for “{{ active.q }}”</span>{% endif %}
+  <div class="chips" aria-label="{% translate 'Active filters' %}">
+    {% if active.q %}<span class="chip-note">{% blocktranslate with q=active.q %}Results for “{{ q }}”{% endblocktranslate %}</span>{% endif %}
     {% for chip in chips %}
-      <a class="chip" href="{{ chip.url }}" aria-label="Remove filter {{ chip.group }}: {{ chip.label }}">
+      <a class="chip" href="{{ chip.url }}" aria-label="{% blocktranslate with group=chip.group label=chip.label %}Remove filter {{ group }}: {{ label }}{% endblocktranslate %}">
         <span>{{ chip.label }}</span>
         <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </a>
     {% endfor %}
-    <a class="chip-clear" href="{{ request.path }}">Clear all</a>
+    <a class="chip-clear" href="{{ request.path }}">{% translate "Clear all" %}</a>
   </div>
   {% endif %}
 
-  <section class="feed" aria-label="Posts">
+  <section class="feed" aria-label="{% translate 'Posts' %}">
     {% for post in page %}
       {% include "pulse/_card.html" %}
     {% empty %}
-      <p class="empty">{% if has_filters %}No posts match these filters. <a href="{{ request.path }}">Clear filters</a>{% elif is_archive %}Nothing in the archive yet.{% else %}No posts yet. Check back soon!{% endif %}</p>
+      <p class="empty">{% if has_filters %}{% translate "No posts match these filters." %} <a href="{{ request.path }}">{% translate "Clear filters" %}</a>{% elif is_archive %}{% translate "Nothing in the archive yet." %}{% else %}{% translate "No posts yet. Check back soon!" %}{% endif %}</p>
     {% endfor %}
   </section>
 
   {% if page.has_other_pages %}
-  <nav class="pager" aria-label="Pages">
-    {% if page.has_previous %}<a class="btn btn-ghost" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.previous_page_number }}">Newer posts</a>{% else %}<span></span>{% endif %}
-    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
-    {% if page.has_next %}<a class="btn btn-ghost" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.next_page_number }}">Older posts</a>{% else %}<span></span>{% endif %}
+  <nav class="pager" aria-label="{% translate 'Pages' %}">
+    {% if page.has_previous %}<a class="btn btn-ghost" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.previous_page_number }}">{% translate "Newer posts" %}</a>{% else %}<span></span>{% endif %}
+    <span>{% blocktranslate with n=page.number total=page.paginator.num_pages %}Page {{ n }} of {{ total }}{% endblocktranslate %}</span>
+    {% if page.has_next %}<a class="btn btn-ghost" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.next_page_number }}">{% translate "Older posts" %}</a>{% else %}<span></span>{% endif %}
   </nav>
   {% endif %}
 
@@ -119,22 +120,125 @@
     var form = document.getElementById("pulse-filters");
     if (!panel || !form) return;
     var wide = window.matchMedia("(min-width: 960px)");
+    // Each group stays open or closed the way the student left it, also after a tick
+    // reloads the page. Remembered for this browser tab only.
+    var KEY = "eunited-filter-groups";
+    function remembered() {
+      try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+    }
+    function remember(name, open) {
+      try {
+        var state = remembered();
+        state[name] = open;
+        sessionStorage.setItem(KEY, JSON.stringify(state));
+      } catch (e) { /* storage blocked: groups just use the defaults */ }
+    }
     function arrange() {
+      var state = remembered();
       panel.open = wide.matches;
       panel.querySelectorAll(".filter-group").forEach(function (group) {
-        group.open = wide.matches || group.dataset.hasSelection === "1";
+        var name = group.dataset.group;
+        if (name in state) {
+          group.open = state[name];
+        } else {
+          // first visit: all open on computers, only groups with a choice on phones
+          group.open = wide.matches || group.dataset.hasSelection === "1";
+        }
       });
     }
+    panel.querySelectorAll(".filter-group > summary").forEach(function (summary) {
+      summary.addEventListener("click", function () {
+        var group = summary.parentElement;
+        // the click toggles the group after this handler, so read the new state a tick later
+        setTimeout(function () { remember(group.dataset.group, group.open); }, 0);
+      });
+    });
     arrange();
     wide.addEventListener("change", arrange);
-    // Keep the address short: an empty search box adds nothing to it.
-    form.addEventListener("submit", function () {
-      var q = form.querySelector("input[name=q]");
-      if (q && !q.value.trim()) q.disabled = true;
+    // Filtering swaps in the new posts without reloading the page, so the panel stays as it
+    // is and a translated page doesn't go blank while the translator works again.
+    var layout = panel.closest(".pulse-layout");
+    var ORDER = [".page-head", ".closing-soon", ".search-bar", ".filter-panel", ".chips", ".feed", ".pager"];
+    var loading = null;
+
+    function filterUrl() {
+      var params = new URLSearchParams();
+      new FormData(form).forEach(function (value, name) {
+        if (name === "q" && !String(value).trim()) return;  // an empty search adds nothing
+        params.append(name, value);
+      });
+      var query = params.toString();
+      return form.getAttribute("action") + (query ? "?" + query : "");
+    }
+
+    function swap(doc) {
+      var fresh = doc.querySelector(".pulse-layout");
+      if (!fresh) return false;
+      layout.classList.toggle("has-soon", fresh.classList.contains("has-soon"));
+      [".closing-soon", ".chips", ".feed", ".pager"].forEach(function (selector) {
+        var old = layout.querySelector(":scope > " + selector);
+        var next = fresh.querySelector(":scope > " + selector);
+        if (old && next) { old.replaceWith(next); }
+        else if (old) { old.remove(); }
+        else if (next) {
+          var before = null;
+          for (var i = ORDER.indexOf(selector) - 1; i >= 0 && !before; i--) {
+            before = layout.querySelector(":scope > " + ORDER[i]);
+          }
+          if (before) before.after(next); else layout.prepend(next);
+        }
+      });
+      // the counts in the panel, the ticks, and the Clear all button
+      var toggle = doc.querySelector(".filter-toggle");
+      if (toggle) panel.querySelector(".filter-toggle").innerHTML = toggle.innerHTML;
+      panel.querySelectorAll(".filter-group").forEach(function (group) {
+        var next = doc.querySelector('.filter-group[data-group="' + group.dataset.group + '"]');
+        if (!next) return;
+        group.querySelector("summary").innerHTML = next.querySelector("summary").innerHTML;
+        group.dataset.hasSelection = next.dataset.hasSelection;
+      });
+      panel.querySelectorAll("input[type=checkbox]").forEach(function (box) {
+        var next = doc.querySelector('.filter-panel input[name="' + box.name + '"][value="' + CSS.escape(box.value) + '"]');
+        box.checked = !!(next && next.checked);
+      });
+      var actions = doc.querySelector(".filter-actions");
+      if (actions) panel.querySelector(".filter-actions").innerHTML = actions.innerHTML;
+      var q = doc.querySelector(".search-bar input[name=q]");
+      if (q && document.activeElement !== form.q) form.q.value = q.value;
+      return true;
+    }
+
+    function load(url, push) {
+      if (loading) loading.abort();
+      loading = new AbortController();
+      layout.classList.add("is-loading");
+      fetch(url, { signal: loading.signal, headers: { "X-Requested-With": "fetch" } })
+        .then(function (response) { if (!response.ok) throw new Error(response.status); return response.text(); })
+        .then(function (html) {
+          var doc = new DOMParser().parseFromString(html, "text/html");
+          if (!swap(doc)) { location.href = url; return; }
+          if (push) history.pushState({ pulse: true }, "", url);
+          layout.classList.remove("is-loading");
+          if (!wide.matches) panel.open = false;
+        })
+        .catch(function (error) { if (error.name !== "AbortError") location.href = url; });
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      load(filterUrl(), true);
     });
     panel.addEventListener("change", function (event) {
-      if (wide.matches && event.target.type === "checkbox") form.requestSubmit ? form.requestSubmit() : form.submit();
+      if (wide.matches && event.target.type === "checkbox") load(filterUrl(), true);
     });
+    // the chips' x, Clear all, and the panel's Clear all
+    layout.addEventListener("click", function (event) {
+      var link = event.target.closest(".chip, .chip-clear, .filter-actions a");
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      load(link.href, true);
+    });
+    window.addEventListener("popstate", function () { load(location.href, false); });
   })();
 </script>
 {% endblock %}

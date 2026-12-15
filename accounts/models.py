@@ -4,7 +4,9 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.exceptions import ValidationError
 from django.db import models
 
-from .reference_data import COUNTRY_CHOICES
+from django.utils.translation import get_language
+
+from .reference_data import COUNTRY_CHOICES, COUNTRY_NAMES_I18N, STUDY_FIELD_NAMES, UNIVERSITY_NAMES, localized
 
 
 class University(models.Model):
@@ -36,6 +38,16 @@ class University(models.Model):
     def flag(self):
         return country_flag(self.country)
 
+    @property
+    def display_name(self):
+        """The full name in the visitor's language: Sveučilište u Mostaru, University of Mostar …"""
+        lang = (get_language() or "en")[:2]
+        return localized(UNIVERSITY_NAMES.get(self.short_name), lang, self.name or self.short_name)
+
+    def get_country_display(self):
+        english = dict(COUNTRY_CHOICES).get(self.country, self.country)
+        return localized(COUNTRY_NAMES_I18N.get(self.country), (get_language() or "en")[:2], english)
+
 
 def country_flag(code):
     """The flag emoji for a two-letter country code ("EU" gives the EU flag)."""
@@ -66,6 +78,11 @@ class StudyField(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def display_name(self):
+        """The name in the visitor's language."""
+        return localized(STUDY_FIELD_NAMES.get(self.slug), (get_language() or "en")[:2], self.name)
 
     def clean(self):
         try:

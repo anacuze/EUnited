@@ -1,0 +1,873 @@
+#
+msgid ""
+msgstr ""
+"Language: hr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "%(n)s field needs fixing: look for the red text below."
+msgid_plural "%(n)s fields need fixing: look for the red text below."
+msgstr[0] "%(n)s polje treba ispraviti: pogledaj crveni tekst ispod."
+msgstr[1] "%(n)s polja treba ispraviti: pogledaj crveni tekst ispod."
+msgstr[2] "%(n)s polja treba ispraviti: pogledaj crveni tekst ispod."
+
+msgid "%(n)s new"
+msgid_plural "%(n)s new"
+msgstr[0] "%(n)s nova"
+msgstr[1] "%(n)s nove"
+msgstr[2] "%(n)s novih"
+
+msgid ""
+"<a href=\"%(login_url)s?next=%(next)s\">Log in</a> with your university "
+"account to comment."
+msgstr ""
+"<a href=\"%(login_url)s?next=%(next)s\">Prijavi se</a> sveučilišnim računom "
+"da bi komentirao/la."
+
+msgid ""
+"A comment appears as soon as you post it. A few simple rules apply "
+"automatically: a short wait between two comments, at most %(max_links)s "
+"links, and no repeating the same comment."
+msgstr ""
+"Komentar se pojavi čim ga objaviš. Nekoliko jednostavnih pravila primjenjuje"
+" se automatski: kratka pauza između dva komentara, najviše %(max_links)s "
+"poveznica i bez ponavljanja istog komentara."
+
+msgid "A comment can have at most %(n)s links."
+msgstr "Komentar može imati najviše %(n)s poveznica."
+
+msgid ""
+"A comment that contains a word from our list of blocked words is held back "
+"until a moderator has read it. You still see it, marked as waiting."
+msgstr ""
+"Komentar koji sadrži riječ s našeg popisa zabranjenih riječi zadržava se dok"
+" ga moderator ne pročita. Ti ga i dalje vidiš, označenog kao „čeka“."
+
+msgid ""
+"A comment that contains a word from our list of blocked words, or that an "
+"automatic check flags as possibly abusive, is held back until a moderator "
+"has read it. You still see it, marked as waiting."
+msgstr ""
+"Komentar koji sadrži riječ s našeg popisa zabranjenih riječi, ili ga "
+"automatska provjera označi kao moguće uvredljiv, zadržava se dok ga "
+"moderator ne pročita. Ti ga i dalje vidiš, označenog kao „čeka“."
+
+msgid "A mobility opportunity needs an application deadline."
+msgstr "Prilika za mobilnost mora imati rok prijave."
+
+msgid "Account"
+msgstr "Račun"
+
+msgid "Active filters"
+msgstr "Aktivni filteri"
+
+msgid "Add a comment as %(name)s"
+msgstr "Dodaj komentar kao %(name)s"
+
+msgid "Admin panel"
+msgstr "Administracija"
+
+msgid "Advertising or spam"
+msgstr "Reklama ili spam"
+
+msgid "Already have an account?"
+msgstr "Već imaš račun?"
+
+msgid "An account with this email already exists."
+msgstr "Račun s ovom e-mail adresom već postoji."
+
+msgid "An event needs a start date and time."
+msgstr "Događaj mora imati datum i vrijeme početka."
+
+msgid ""
+"Anyone logged in can <strong>report</strong> a comment. Moderators read "
+"every report, and a comment reported by several students is taken down until"
+" a moderator has decided."
+msgstr ""
+"Svatko prijavljen može <strong>prijaviti</strong> komentar. Moderatori "
+"čitaju svaku prijavu, a komentar koji prijavi više studenata uklanja se dok "
+"moderator ne odluči."
+
+msgid "Application or submission deadline (mobility, scientific events)."
+msgstr "Rok za prijavu ili predaju (mobilnost, znanstveni događaji)."
+
+msgid "Approve"
+msgstr "Odobri"
+
+msgid "Archive"
+msgstr "Arhiva"
+
+msgid "Archived"
+msgstr "Arhivirano"
+
+msgid "Bachelor's"
+msgstr "Prijediplomski"
+
+msgid "Bachelor's students"
+msgstr "Studenti prijediplomskog studija"
+
+msgid "Back to Pulse"
+msgstr "Natrag na Pulse"
+
+msgid "Be kind and stay on topic."
+msgstr "Budi ljubazan/na i drži se teme."
+
+msgid "Be respectful."
+msgstr "Poštuj druge."
+
+msgid "Bell off – no more reminders for: %(title)s"
+msgstr "Zvonce isključeno – nema više podsjetnika za: %(title)s"
+
+msgid "Bell on – we'll remind you %(days)s days before: %(title)s"
+msgstr "Zvonce uključeno – podsjetit ćemo te %(days)s dana prije: %(title)s"
+
+msgid "Blog post"
+msgstr "Blog objava"
+
+msgid "Check your inbox"
+msgstr "Provjeri e-mail"
+
+msgid "Choose a reason"
+msgstr "Odaberi razlog"
+
+msgid "Choose a type"
+msgstr "Odaberi vrstu"
+
+msgid "Clear all"
+msgstr "Očisti sve"
+
+msgid "Clear filters"
+msgstr "Očisti filtere"
+
+msgid "Closing in the next 7 days"
+msgstr "Rok u idućih 7 dana"
+
+msgid "Club"
+msgstr "Klub"
+
+msgid "Comment approved. Everyone can see it now."
+msgstr "Komentar odobren. Sad ga svi vide."
+
+msgid ""
+"Comment hidden (%(reason)s). The author sees the reason. You can restore it "
+"in the admin panel (Comments)."
+msgstr ""
+"Komentar skriven (%(reason)s). Autor vidi razlog. Možeš ga vratiti u "
+"administraciji (Comments)."
+
+msgid "Comment on the post. No advertising and no spam."
+msgstr "Komentiraj objavu. Bez reklama i spama."
+
+msgid "Comments"
+msgstr "Komentari"
+
+msgid "Comments are closed on this post."
+msgstr "Komentari su zatvoreni za ovu objavu."
+
+msgid "Community rules"
+msgstr "Pravila zajednice"
+
+msgid "Country"
+msgstr "Država"
+
+msgid "Create account"
+msgstr "Napravi račun"
+
+msgid "Deadline"
+msgstr "Rok"
+
+msgid "Deadline in %(days)s day"
+msgid_plural "Deadline in %(days)s days"
+msgstr[0] "Rok za %(days)s dan"
+msgstr[1] "Rok za %(days)s dana"
+msgstr[2] "Rok za %(days)s dana"
+
+msgid "Deadline in %(days)s days: %(title)s"
+msgstr "Rok za %(days)s dana: %(title)s"
+
+msgid "Deadline today"
+msgstr "Rok je danas"
+
+msgid "Deadline tomorrow"
+msgstr "Rok je sutra"
+
+msgid "Deadline tomorrow: %(title)s"
+msgstr "Rok je sutra: %(title)s"
+
+msgid "Delete"
+msgstr "Obriši"
+
+msgid "Delete my account"
+msgstr "Obriši moj račun"
+
+msgid ""
+"Disagree with ideas, not with people. No insults, harassment or threats."
+msgstr ""
+"Ne slaži se s idejama, ne s ljudima. Bez uvreda, uznemiravanja i prijetnji."
+
+msgid "Discuss"
+msgstr "Rasprava"
+
+msgid "Discuss, %(n)s comment"
+msgid_plural "Discuss, %(n)s comments"
+msgstr[0] "Rasprava, %(n)s komentar"
+msgstr[1] "Rasprava, %(n)s komentara"
+msgstr[2] "Rasprava, %(n)s komentara"
+
+msgid ""
+"Don't share other people's personal details, photos or private messages."
+msgstr "Ne dijeli tuđe osobne podatke, fotografije ni privatne poruke."
+
+msgid "Draft"
+msgstr "Skica"
+
+msgid ""
+"During development the email is printed in the terminal where the server "
+"runs."
+msgstr "Tijekom razvoja e-mail se ispisuje u terminalu u kojem radi server."
+
+msgid "EUnited Pulse, home"
+msgstr "EUnited Pulse, početna"
+
+msgid ""
+"EUnited is a place for students of the EUPeace universities. Everyone who "
+"comments has signed up with a university email address, and comments appear "
+"under your name."
+msgstr ""
+"EUnited je mjesto za studente EUPeace sveučilišta. Svi koji komentiraju "
+"registrirali su se sveučilišnom e-mail adresom, a komentari se pojavljuju "
+"pod tvojim imenom."
+
+msgid ""
+"EUnited is made for EUPeace students by the University of Mostar and the "
+"University of Calabria."
+msgstr ""
+"EUnited za studente EUPeacea izrađuju Sveučilište u Mostaru i Sveučilište u "
+"Calabriji."
+
+msgid "Ends"
+msgstr "Završava"
+
+msgid "Event"
+msgstr "Događaj"
+
+msgid "Event in %(days)s days: %(title)s"
+msgstr "Događaj za %(days)s dana: %(title)s"
+
+msgid "Event tomorrow: %(title)s"
+msgstr "Događaj je sutra: %(title)s"
+
+msgid "Every post is checked by an admin before it appears in the Pulse."
+msgstr "Svaku objavu provjeri administrator prije nego se pojavi u Pulseu."
+
+msgid "Everyone"
+msgstr "Svi"
+
+msgid "Faculty"
+msgstr "Područje studija"
+
+msgid "Faculty (optional)"
+msgstr "Fakultet (neobavezno)"
+
+msgid "Fields of study (optional)"
+msgstr "Područja studija (neobavezno)"
+
+msgid "Filter by"
+msgstr "Filtriraj po"
+
+msgid "Filters"
+msgstr "Filteri"
+
+msgid "First name"
+msgstr "Ime"
+
+msgid "For"
+msgstr "Za"
+
+msgid "Get reminders 3 days and 1 day before"
+msgstr "Podsjetnici 3 dana i 1 dan prije"
+
+msgid "Hate against a group of people"
+msgstr "Mržnja prema skupini ljudi"
+
+msgid "Hidden by a moderator"
+msgstr "Sakrio moderator"
+
+msgid "Hide"
+msgstr "Sakrij"
+
+msgid "Hide comment"
+msgstr "Sakrij komentar"
+
+msgid "How comments are checked"
+msgstr "Kako se provjeravaju komentari"
+
+msgid ""
+"I have read and accept the <a href=\"%(rules_url)s\" target=\"_blank\" "
+"rel=\"noopener\">community rules</a>"
+msgstr ""
+"Pročitao/la sam i prihvaćam <a href=\"%(rules_url)s\" target=\"_blank\" "
+"rel=\"noopener\">pravila zajednice</a>"
+
+msgid "If you disagree"
+msgstr "Ako se ne slažeš"
+
+msgid "If you think this is a mistake, write to the EUnited team."
+msgstr "Ako misliš da je ovo greška, javi se timu EUnited."
+
+msgid ""
+"If your comment was held back or hidden and you think that was a mistake, "
+"write to the EUnited team and a moderator will look at it again. You can "
+"delete your own comments at any time, and they are deleted with your "
+"account."
+msgstr ""
+"Ako je tvoj komentar zadržan ili skriven, a misliš da je to greška, javi se "
+"timu EUnited i moderator će ga ponovno pogledati. Svoje komentare možeš "
+"obrisati kad god želiš, a brišu se i zajedno s tvojim računom."
+
+msgid "Illegal content"
+msgstr "Nezakonit sadržaj"
+
+msgid "Image URL (optional)"
+msgstr "URL slike (neobavezno)"
+
+msgid "Imported from %(source)s"
+msgstr "Preuzeto s %(source)s"
+
+msgid "Insults, harassment or threats"
+msgstr "Uvrede, uznemiravanje ili prijetnje"
+
+msgid "It may be waiting for approval or it was removed."
+msgstr "Možda čeka odobrenje ili je uklonjena."
+
+msgid "Join EUnited"
+msgstr "Pridruži se EUnitedu"
+
+msgid "Keep my account"
+msgstr "Zadrži moj račun"
+
+msgid "Language"
+msgstr "Jezik"
+
+msgid "Language code of the post, e.g. en, hr, it."
+msgstr "Oznaka jezika objave, npr. en, hr, it."
+
+msgid "Language of the post"
+msgstr "Jezik objave"
+
+msgid "Last name"
+msgstr "Prezime"
+
+msgid "Last updated %(date)s."
+msgstr "Zadnja izmjena: %(date)s."
+
+msgid "Leave empty for news about the whole university."
+msgstr "Ostavi prazno za vijesti o cijelom sveučilištu."
+
+msgid "Level of study"
+msgstr "Razina studija"
+
+msgid "Like, %(n)s so far"
+msgstr "Sviđa mi se, dosad %(n)s"
+
+msgid "Link (optional)"
+msgstr "Poveznica (neobavezno)"
+
+msgctxt "posts that are still current"
+msgid "Live"
+msgstr "Aktualno"
+
+msgid "Live or archive"
+msgstr "Aktualno ili arhiva"
+
+msgid "Log in"
+msgstr "Prijava"
+
+msgid "Log out"
+msgstr "Odjava"
+
+msgid "Master's"
+msgstr "Diplomski"
+
+msgid "Master's students"
+msgstr "Studenti diplomskog studija"
+
+msgid "Mobility calls, events and news from SUM, UNICAL and EUPeace."
+msgstr ""
+"Natječaji za mobilnost, događaji i vijesti sa Sveučilišta u Mostaru, "
+"UNICAL-a i EUPeacea."
+
+msgid "Mobility opportunity"
+msgstr "Prilika za mobilnost"
+
+msgid ""
+"Moderators can hide a comment that breaks these rules. A person, not a "
+"program, makes that decision."
+msgstr ""
+"Moderatori mogu sakriti komentar koji krši ova pravila. Tu odluku donosi "
+"čovjek, a ne program."
+
+msgid "My bells &amp; reminders"
+msgstr "Moja zvonca i podsjetnici"
+
+msgid "Newer posts"
+msgstr "Novije objave"
+
+msgid "News"
+msgstr "Vijest"
+
+msgid "No account?"
+msgstr "Nemaš račun?"
+
+msgid "No comments yet. Start the discussion."
+msgstr "Još nema komentara. Započni raspravu."
+
+msgid "No comments."
+msgstr "Nema komentara."
+
+msgid "No hate."
+msgstr "Bez mržnje."
+
+msgid "No posts match these filters."
+msgstr "Nijedna objava ne odgovara ovim filterima."
+
+msgid "No posts yet. Check back soon!"
+msgstr "Još nema objava. Navrati uskoro!"
+
+msgid ""
+"No reminders yet. Tap <strong>Remind me</strong> on a post and we'll notify "
+"you 3 days and 1 day before its deadline."
+msgstr ""
+"Još nemaš podsjetnika. Dodirni <strong>Podsjeti me</strong> na objavi i "
+"javit ćemo ti se 3 dana i 1 dan prije roka."
+
+msgid "Not sent yet."
+msgstr "Još nije poslano."
+
+msgid "Note for the author (optional)"
+msgstr "Napomena za autora (neobavezno)"
+
+msgid "Nothing illegal."
+msgstr "Ništa nezakonito."
+
+msgid "Nothing in the archive yet."
+msgstr "U arhivi još nema ničega."
+
+msgid "Nothing submitted yet."
+msgstr "Još ništa nije poslano."
+
+msgid ""
+"Nothing that attacks people for their nationality, ethnicity, religion, "
+"gender, sexual orientation or disability."
+msgstr ""
+"Ništa što napada ljude zbog nacionalnosti, etničke pripadnosti, vjere, "
+"spola, seksualne orijentacije ili invaliditeta."
+
+msgid "Notifications"
+msgstr "Obavijesti"
+
+msgid "Off-topic"
+msgstr "Izvan teme"
+
+msgid "Older posts"
+msgstr "Starije objave"
+
+msgid "One or two sentences shown on the card."
+msgstr "Jedna ili dvije rečenice prikazane na kartici."
+
+msgid "Only a superadmin can approve a comment written by a moderator."
+msgstr "Komentar koji je napisao moderator može odobriti samo superadmin."
+
+msgid "Only events and scientific events have event dates."
+msgstr "Samo događaji i znanstveni događaji imaju datume održavanja."
+
+msgid "Only members of a verified student club can submit posts."
+msgstr "Objave mogu slati samo članovi potvrđenog studentskog kluba."
+
+msgid "Only mobility opportunities and scientific events have a deadline."
+msgstr "Rok imaju samo prilike za mobilnost i znanstveni događaji."
+
+msgid "Only moderators can do this."
+msgstr "Ovo mogu samo moderatori."
+
+msgid "Only you and the admins can see this post."
+msgstr "Ovu objavu vidiš samo ti i administratori."
+
+msgid "Only you can see this comment."
+msgstr "Ovaj komentar vidiš samo ti."
+
+msgid "Open original page"
+msgstr "Otvori izvornu stranicu"
+
+msgid "Other (see the moderator's note)"
+msgstr "Ostalo (vidi napomenu moderatora)"
+
+msgid "Other people's personal details"
+msgstr "Tuđi osobni podaci"
+
+msgid "Page %(n)s of %(total)s"
+msgstr "Stranica %(n)s od %(total)s"
+
+msgid "Pages"
+msgstr "Stranice"
+
+msgid "Password"
+msgstr "Lozinka"
+
+msgid "Place or online link."
+msgstr "Mjesto ili poveznica za online."
+
+msgid "Please accept the community rules to comment."
+msgstr "Prihvati pravila zajednice da bi komentirao/la."
+
+msgid "Please use your university email. Allowed domains: %(domains)s."
+msgstr "Koristi sveučilišni e-mail. Dopuštene domene: %(domains)s."
+
+msgid "Post comment"
+msgstr "Objavi komentar"
+
+msgid "Post not found"
+msgstr "Objava nije pronađena"
+
+msgid "Posted by %(club)s"
+msgstr "Objavio: %(club)s"
+
+msgid "Posts"
+msgstr "Objave"
+
+msgid "Posts whose deadline or event date has passed."
+msgstr "Objave kojima je rok ili datum događaja prošao."
+
+msgid "Posts you follow"
+msgstr "Objave koje pratiš"
+
+msgid "Published"
+msgstr "Objavljeno"
+
+msgid "Reason (the author sees it)"
+msgstr "Razlog (autor ga vidi)"
+
+msgid "Rejected"
+msgstr "Odbijeno"
+
+msgid "Remind me"
+msgstr "Podsjeti me"
+
+msgid "Reminders"
+msgstr "Podsjetnici"
+
+msgid "Reminding"
+msgstr "Podsjećam"
+
+msgid "Remove filter %(group)s: %(label)s"
+msgstr "Ukloni filter %(group)s: %(label)s"
+
+msgid "Removed by a moderator: %(reason)s."
+msgstr "Uklonio moderator: %(reason)s."
+
+msgid "Repeat password"
+msgstr "Ponovi lozinku"
+
+msgid "Report"
+msgstr "Prijavi"
+
+msgid "Reported"
+msgstr "Prijavljeno"
+
+msgid "Respect privacy."
+msgstr "Poštuj privatnost."
+
+msgid "Results for “%(q)s”"
+msgstr "Rezultati za „%(q)s“"
+
+msgid "Scientific event"
+msgstr "Znanstveni događaj"
+
+msgid "Search posts"
+msgstr "Pretraži objave"
+
+msgid "See the rule"
+msgstr "Pogledaj pravilo"
+
+msgid "Send for approval"
+msgstr "Pošalji na odobrenje"
+
+msgid "Sent for approval. You'll see the status below."
+msgstr "Poslano na odobrenje. Status ćeš vidjeti ispod."
+
+msgid "Show posts in their original language"
+msgstr "Prikaži objave na izvornom jeziku"
+
+msgid "Show results"
+msgstr "Prikaži rezultate"
+
+msgid "Sign up"
+msgstr "Registracija"
+
+msgid "Sign up with your university email"
+msgstr "Registriraj se sveučilišnim e-mailom"
+
+msgid ""
+"Staff accounts can't delete themselves, so the record of what was done in "
+"the admin panel can't be wiped with a stolen password."
+msgstr ""
+"Računi osoblja ne mogu se sami obrisati, kako se zapis o radu u "
+"administraciji ne bi mogao izbrisati ukradenom lozinkom."
+
+msgid "Starts"
+msgstr "Počinje"
+
+msgid "Starts in %(days)s day"
+msgid_plural "Starts in %(days)s days"
+msgstr[0] "Počinje za %(days)s dan"
+msgstr[1] "Počinje za %(days)s dana"
+msgstr[2] "Počinje za %(days)s dana"
+
+msgid "Starts today"
+msgstr "Počinje danas"
+
+msgid "Starts tomorrow"
+msgstr "Počinje sutra"
+
+msgid "Status:"
+msgstr "Status:"
+
+msgid "Stay on topic."
+msgstr "Drži se teme."
+
+msgid ""
+"Students find the post under these in the Faculty filter. Leave empty and "
+"we'll pick them from the text or the faculty."
+msgstr ""
+"Studenti pronalaze objavu pod ovim područjima u filteru Područje studija. "
+"Ostavi prazno i odabrat ćemo ih iz teksta ili prema fakultetu."
+
+msgid "Submit a post"
+msgstr "Pošalji objavu"
+
+msgid "Summary"
+msgstr "Sažetak"
+
+msgid "Tag"
+msgstr "Oznaka"
+
+msgid "Tags"
+msgstr "Oznake"
+
+msgid "Tell the moderators this comment breaks the rules"
+msgstr "Javi moderatorima da ovaj komentar krši pravila"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Thanks. A moderator will look at that comment."
+msgstr "Hvala. Moderator će pogledati taj komentar."
+
+msgid "That's not your password."
+msgstr "To nije tvoja lozinka."
+
+msgid ""
+"The automatic check is done by an outside service (OpenAI's Moderation API),"
+" which receives the text of the comment but not your name or email address."
+msgstr ""
+"Automatsku provjeru radi vanjska usluga (OpenAI Moderation API), koja dobiva"
+" tekst komentara, ali ne i tvoje ime ni e-mail adresu."
+
+msgid ""
+"The community rules changed. Please read them again before your next "
+"comment."
+msgstr ""
+"Pravila zajednice su se promijenila. Pročitaj ih ponovno prije sljedećeg "
+"komentara."
+
+msgid "The event cannot end before it starts."
+msgstr "Događaj ne može završiti prije nego što počne."
+
+msgid "The passwords don't match."
+msgstr "Lozinke se ne podudaraju."
+
+msgid "This confirmation link is invalid or has expired."
+msgstr "Ova poveznica za potvrdu nije valjana ili je istekla."
+
+msgid "This deletes your account for good. It can't be undone."
+msgstr "Ovo trajno briše tvoj račun. To se ne može poništiti."
+
+msgid "This faculty belongs to another university."
+msgstr "Ovaj fakultet pripada drugom sveučilištu."
+
+msgid "This post has no upcoming date to remind you about."
+msgstr "Ova objava nema nadolazeći datum za podsjetnik."
+
+msgid "This post is in the archive – its date has passed."
+msgstr "Ova objava je u arhivi – datum je prošao."
+
+msgid "This post is in the archive, so comments are closed."
+msgstr "Ova objava je u arhivi, pa su komentari zatvoreni."
+
+msgid "Title"
+msgstr "Naslov"
+
+msgid "Translate posts into my language"
+msgstr "Prevedi objave na moj jezik"
+
+msgid "Translated automatically from %(language)s."
+msgstr "Automatski prevedeno s %(language)s."
+
+msgid "Type"
+msgstr "Vrsta"
+
+msgid "University"
+msgstr "Sveučilište"
+
+msgid "University email"
+msgstr "Sveučilišni e-mail"
+
+msgid "Use your university email, e.g. name@sum.ba or name@unical.it."
+msgstr "Koristi sveučilišni e-mail, npr. ime@sum.ba ili ime@unical.it."
+
+msgid "Visible"
+msgstr "Vidljivo"
+
+msgid "Waiting for a moderator"
+msgstr "Čeka moderatora"
+
+msgid "Waiting for a moderator. Only you can see this comment for now."
+msgstr "Čeka moderatora. Zasad ovaj komentar vidiš samo ti."
+
+msgid "Waiting for a superadmin"
+msgstr "Čeka superadmina"
+
+msgid "Waiting for approval"
+msgstr "Čeka odobrenje"
+
+msgid ""
+"We sent a confirmation link to <strong>%(email)s</strong>. Open it to "
+"activate your account."
+msgstr ""
+"Poslali smo poveznicu za potvrdu na <strong>%(email)s</strong>. Otvori je da"
+" aktiviraš račun."
+
+msgid "What is deleted"
+msgstr "Što se briše"
+
+msgid "What stays"
+msgstr "Što ostaje"
+
+msgid "What we ask"
+msgstr "Što tražimo"
+
+msgid "When"
+msgstr "Kada"
+
+msgid ""
+"When a moderator removes a comment, they choose one of these reasons. The "
+"author keeps seeing the comment, marked as removed, with the reason and "
+"sometimes a short note."
+msgstr ""
+"Kad moderator ukloni komentar, odabere jedan od ovih razloga. Autor i dalje "
+"vidi komentar, označen kao uklonjen, s razlogom i ponekad kratkom napomenom."
+
+msgid "Where"
+msgstr "Gdje"
+
+msgid ""
+"Who the post is meant for. Students filtering by level also see posts for "
+"everyone."
+msgstr ""
+"Kome je objava namijenjena. Studenti koji filtriraju po razini studija vide "
+"i objave za sve."
+
+msgid "Whole university"
+msgstr "Cijelo sveučilište"
+
+msgid "Why a comment can be removed"
+msgstr "Zašto se komentar može ukloniti"
+
+msgid "Write a comment"
+msgstr "Napiši komentar"
+
+msgid "Written by a moderator, so only a superadmin can approve it."
+msgstr "Napisao ga je moderator, pa ga može odobriti samo superadmin."
+
+msgid "Wrong email or password, or the account isn't confirmed yet."
+msgstr "Pogrešan e-mail ili lozinka, ili račun još nije potvrđen."
+
+msgid ""
+"You accept them before your first comment, and again whenever they change."
+msgstr "Prihvaćaš ih prije prvog komentara i ponovno kad god se promijene."
+
+msgid "You accepted these rules on %(date)s."
+msgstr "Ova pravila prihvatio/la si %(date)s."
+
+msgid "You already posted this comment."
+msgstr "Ovaj komentar si već objavio/la."
+
+msgid ""
+"You are an editor, moderator or superadmin. To delete this account, ask a "
+"superadmin: they can delete it in the admin panel."
+msgstr ""
+"Ti si urednik, moderator ili superadmin. Za brisanje ovog računa obrati se "
+"superadminu: on ga može obrisati u administraciji."
+
+msgid "You can't report your own comment. You can delete it."
+msgstr "Ne možeš prijaviti vlastiti komentar. Možeš ga obrisati."
+
+msgid ""
+"You need a university email to like posts, ring the bell for reminders and "
+"join discussions. Anyone can read the Pulse."
+msgstr ""
+"Za lajkanje objava, zvonce za podsjetnike i sudjelovanje u raspravama treba "
+"ti sveučilišni e-mail. Pulse može čitati svatko."
+
+msgid "You're commenting very fast. Wait %(seconds)s seconds and try again."
+msgstr "Komentiraš prebrzo. Pričekaj %(seconds)s s i pokušaj ponovno."
+
+msgid "You're not following any posts."
+msgstr "Ne pratiš nijednu objavu."
+
+msgid "Your account and your data have been deleted."
+msgstr "Tvoj račun i tvoji podaci su obrisani."
+
+msgid "Your account is confirmed. Welcome to EUnited!"
+msgstr "Tvoj račun je potvrđen. Dobro došao/la u EUnited!"
+
+msgid "Your comment"
+msgstr "Tvoj komentar"
+
+msgid "Your comment was deleted."
+msgstr "Tvoj komentar je obrisan."
+
+msgid ""
+"Your comment will appear once a moderator has checked it. Only you can see "
+"it for now."
+msgstr ""
+"Tvoj komentar pojavit će se kad ga moderator provjeri. Zasad ga vidiš samo "
+"ti."
+
+msgid "Your password"
+msgstr "Tvoja lozinka"
+
+msgid "Your submissions"
+msgstr "Tvoje prijave"
+
+msgid "no reason given"
+msgstr "razlog nije naveden"
+
+msgid "none configured yet"
+msgstr "još nijedna nije postavljena"
+
+msgid "posts you sent for a student club stay on the Pulse, without your name"
+msgstr ""
+"objave koje si poslao/la za studentski klub ostaju na Pulseu, bez tvog imena"
+
+msgid "selected"
+msgstr "odabrano"
+
+msgid "your comments (%(n)s) and the comments you reported"
+msgstr "tvoji komentari (%(n)s) i komentari koje si prijavio/la"
+
+msgid "your likes (%(likes)s) and your reminders (%(reminders)s)"
+msgstr "tvoji lajkovi (%(likes)s) i podsjetnici (%(reminders)s)"
+
+msgid "your name, email address and password"
+msgstr "tvoje ime, e-mail adresa i lozinka"

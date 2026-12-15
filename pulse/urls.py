@@ -7,6 +7,7 @@ app_name = "pulse"
 urlpatterns = [
     path("", views.feed, name="feed"),
     path("archive/", views.archive, name="archive"),
+    path("posts-language/", views.posts_language, name="posts_language"),
     path("post/<int:pk>/", views.post_detail, name="post_detail"),
     path("post/<int:pk>/like/", views.like, name="like"),
     path("post/<int:pk>/follow/", views.follow, name="follow"),
